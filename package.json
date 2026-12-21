@@ -52,7 +52,7 @@
     "@babel/preset-react": "^7.27.1",
     "@babel/preset-typescript": "^7.27.1",
     "@cloudflare/workers-types": "^4.20251011.0",
-    "@dagger.io/dagger": "^0.19.8",
+    "@dagger.io/dagger": "^0.21.12",
     "@eslint/eslintrc": "^3.3.1",
     "@playwright/test": "^1.56.0",
     "@tailwindcss/aspect-ratio": "^0.4.2",
