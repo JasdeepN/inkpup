@@ -17,7 +17,7 @@ class_name = "InquiryUpdatesDO"
 
 [[env.dev.migrations]]
 tag = "v1"
-new_classes = ["InquiryUpdatesDO"]
+new_sqlite_classes = ["InquiryUpdatesDO"]
 
 [env.production]
 name = "inkpup-realtime"
@@ -31,4 +31,4 @@ class_name = "InquiryUpdatesDO"
 
 [[env.production.migrations]]
 tag = "v1"
-new_classes = ["InquiryUpdatesDO"]
+new_sqlite_classes = ["InquiryUpdatesDO"]
