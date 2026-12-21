@@ -62,15 +62,15 @@
 
 .custom-step:hover {
   transform: translateY(-4px);
-  box-shadow: 0 20px 40px rgba(139, 92, 246, 0.15);
-  border-color: rgba(139, 92, 246, 0.3);
+  box-shadow: 0 20px 40px rgba(var(--brand-accent-2-rgb), 0.15);
+  border-color: rgba(var(--brand-accent-2-rgb), 0.3);
 }
 
 .custom-step__number {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #8b5cf6, #d946ef);
+  background: linear-gradient(135deg, var(--custom-a), var(--custom-b));
   color: #fff;
   display: flex;
   align-items: center;
@@ -123,7 +123,7 @@
 .custom-pricing__card {
   @include glass-panel;
   padding: 2rem;
-  border-color: rgba(139, 92, 246, 0.2);
+  border-color: rgba(var(--brand-accent-2-rgb), 0.2);
   text-align: center;
 }
 
@@ -137,7 +137,7 @@
 .custom-pricing__amount {
   font-size: 2.5rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #8b5cf6, #d946ef);
+  background: linear-gradient(135deg, var(--custom-a), var(--custom-b));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -195,7 +195,7 @@
 
 .custom-showcase__item:hover {
   transform: translateY(-4px);
-  box-shadow: 0 20px 40px rgba(139, 92, 246, 0.2);
+  box-shadow: 0 20px 40px rgba(var(--brand-accent-2-rgb), 0.2);
 }
 
 .custom-showcase__image {
@@ -219,7 +219,7 @@
 
 .custom-cta-section {
   padding: 4rem 0;
-  /* background: linear-gradient(135deg, rgba(139, 92, 246, 0.05), rgba(217, 70, 239, 0.05)); removed for glass */
+  /* background: linear-gradient(135deg, rgba(var(--brand-accent-2-rgb), 0.05), rgba(217, 70, 239, 0.05)); removed for glass */
 }
 
 .custom-cta {
@@ -248,11 +248,11 @@
 }
 
 .custom-cta__link {
-  color: #8b5cf6;
+  color: var(--custom-a);
   text-decoration: underline;
   font-weight: 500;
 }
 
 .custom-cta__link:hover {
-  color: #d946ef;
+  color: var(--custom-b);
 }

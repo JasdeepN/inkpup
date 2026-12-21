@@ -71,7 +71,7 @@
 .hero-path-card__list { list-style: none; margin: 0 0 0.35rem 0; padding: 0; display: grid; gap: 0.35rem; font-size: 0.8rem; color: var(--muted); }
 .hero-path-card__list li::before { content: '✓'; color: var(--brand-accent); margin-right: 0.35rem; font-weight: 600; }
 .hero-path-card--flash { border-color: rgba(255, 107, 53, 0.28); }
-.hero-path-card--custom { border-color: rgba(139, 92, 246, 0.35); }
+.hero-path-card--custom { border-color: rgba(var(--brand-accent-2-rgb), 0.35); }
 
 @media (min-width: 768px) {
   .hero-section > .container { grid-template-columns: 1.25fr 1fr; }

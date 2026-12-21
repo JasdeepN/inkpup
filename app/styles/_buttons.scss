@@ -38,14 +38,14 @@
 .btn--primary {
   background: var(--brand-accent);
   color: #fff;
-  box-shadow: 0 15px 30px rgba(251, 113, 133, 0.35);
+  box-shadow: 0 15px 30px rgba(var(--brand-accent-rgb), 0.35);
   height: 48px;
 }
 
 .btn--primary:hover:not(:disabled),
 .btn--primary:focus-visible:not(:disabled) {
   transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 20px 40px rgba(251, 113, 133, 0.5), 
+  box-shadow: 0 20px 40px rgba(var(--brand-accent-rgb), 0.5), 
               0 0 0 0 rgba(239, 68, 68, 0.4);
   animation: buttonGlowPulse 1.5s ease-in-out infinite;
 }
@@ -113,7 +113,7 @@
 }
 
 .btn--flash {
-  background: linear-gradient(135deg, #ff6b35, #f7931e);
+  background: linear-gradient(135deg, var(--flash-a), var(--flash-b));
   color: #fff;
   border: none;
   box-shadow: 0 15px 35px rgba(255, 107, 53, 0.4);
@@ -124,14 +124,14 @@
 .btn--flash:focus-visible {
   transform: translateY(-1px);
   box-shadow: 0 20px 42px rgba(247, 147, 30, 0.5);
-  background: linear-gradient(135deg, #f7931e, #ff6b35);
+  background: linear-gradient(135deg, var(--flash-b), var(--flash-a));
 }
 
 .btn--custom {
-  background: linear-gradient(135deg, #8b5cf6, #d946ef);
+  background: linear-gradient(135deg, var(--custom-a), var(--custom-b));
   color: #fff;
   border: none;
-  box-shadow: 0 15px 35px rgba(139, 92, 246, 0.4);
+  box-shadow: 0 15px 35px rgba(var(--brand-accent-2-rgb), 0.4);
   height: 48px;
 }
 
@@ -139,7 +139,7 @@
 .btn--custom:focus-visible {
   transform: translateY(-1px);
   box-shadow: 0 20px 42px rgba(217, 70, 239, 0.5);
-  background: linear-gradient(135deg, #d946ef, #8b5cf6);
+  background: linear-gradient(135deg, var(--custom-b), var(--custom-a));
 }
 
 .btn--large {

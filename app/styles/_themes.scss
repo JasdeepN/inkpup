@@ -1,0 +1,174 @@
+// Colour themes. The <html> element carries data-theme="<id>" (see lib/themes.ts).
+// Each block only overrides colour tokens from _variables.scss, so layout is shared.
+
+html.dark,
+html[data-theme='midnight'] {
+  --brand-accent-rgb: 251, 113, 133;
+  --brand-accent-2-rgb: 96, 165, 250;
+  --page-glow-a: rgba(30, 58, 138, 0.32);
+  --page-glow-b: rgba(139, 92, 246, 0.18);
+  --flash-a: #ff6b35;
+  --flash-b: #f7931e;
+  --custom-a: #8b5cf6;
+  --custom-b: #d946ef;
+}
+
+html.dark[data-theme='ink'] {
+  --bg: #0c0c0d;
+  --text: #f6f1e7;
+  --muted: #d9d2c5;
+  --surface: #151516;
+  --surface-rgb: 21, 21, 22;
+  --surface-elevated: #1d1d1f;
+  --border: rgba(246, 241, 231, 0.12);
+  --brand-primary: #f6f1e7;
+  --brand-accent: #e5484d;
+  --brand-accent-rgb: 229, 72, 77;
+  --brand-accent-2-rgb: 214, 160, 90;
+  --header-bg: rgba(12, 12, 13, 0.88);
+  --header-border: rgba(246, 241, 231, 0.1);
+  --header-text: #f6f1e7;
+  --nav-link: #ece6da;
+  --nav-link-hover: #e5484d;
+  --hero-bg: radial-gradient(circle at 12% 18%, #1b1b1d 0%, #141415 50%, #0c0c0d 100%);
+  --hero-border: rgba(229, 72, 77, 0.22);
+  --hero-text: #f6f1e7;
+  --hero-subtext: #d9d2c5;
+  --hero-overlay: radial-gradient(circle at 85% 15%, rgba(229, 72, 77, 0.16), transparent 55%),
+                  radial-gradient(circle at 10% 85%, rgba(214, 160, 90, 0.08), transparent 50%);
+  --glass-bg-dark: rgba(20, 20, 21, 0.6);
+  --glass-bg-dark-alt: rgba(20, 20, 21, 0.4);
+  --glass-panel-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%);
+  --glass-panel-border: rgba(246, 241, 231, 0.12);
+  --glass-panel-nav-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%);
+  --admin-input-focus-border: #e5484d;
+  --admin-input-focus-shadow: rgba(229, 72, 77, 0.2);
+  --page-glow-a: rgba(229, 72, 77, 0.1);
+  --page-glow-b: rgba(214, 160, 90, 0.07);
+  --flash-a: #e5484d;
+  --flash-b: #c2363b;
+  --custom-a: #b8874a;
+  --custom-b: #d6a05a;
+}
+
+html.dark[data-theme='forest'] {
+  --bg: #0c1713;
+  --text: #f4efe2;
+  --muted: #d7dccd;
+  --surface: #12221c;
+  --surface-rgb: 18, 34, 28;
+  --surface-elevated: #183026;
+  --border: rgba(244, 239, 226, 0.13);
+  --brand-primary: #f4efe2;
+  --brand-accent: #d9a441;
+  --brand-accent-rgb: 217, 164, 65;
+  --brand-accent-2-rgb: 120, 190, 150;
+  --header-bg: rgba(10, 20, 16, 0.88);
+  --header-border: rgba(244, 239, 226, 0.1);
+  --header-text: #f4efe2;
+  --nav-link: #ece7d8;
+  --nav-link-hover: #d9a441;
+  --hero-bg: radial-gradient(circle at 12% 18%, #1a3329 0%, #13261f 50%, #0c1713 100%);
+  --hero-border: rgba(217, 164, 65, 0.25);
+  --hero-text: #f4efe2;
+  --hero-subtext: #d7dccd;
+  --hero-overlay: radial-gradient(circle at 85% 15%, rgba(217, 164, 65, 0.16), transparent 55%),
+                  radial-gradient(circle at 10% 85%, rgba(120, 190, 150, 0.12), transparent 50%);
+  --glass-bg-dark: rgba(14, 28, 22, 0.6);
+  --glass-bg-dark-alt: rgba(14, 28, 22, 0.4);
+  --glass-panel-bg: linear-gradient(135deg, rgba(120, 190, 150, 0.08) 0%, rgba(12, 23, 19, 0.4) 100%);
+  --glass-panel-border: rgba(244, 239, 226, 0.13);
+  --glass-panel-nav-bg: linear-gradient(135deg, rgba(120, 190, 150, 0.04) 0%, rgba(12, 23, 19, 0.12) 100%);
+  --admin-input-focus-border: #d9a441;
+  --admin-input-focus-shadow: rgba(217, 164, 65, 0.2);
+  --page-glow-a: rgba(120, 190, 150, 0.14);
+  --page-glow-b: rgba(217, 164, 65, 0.08);
+  --flash-a: #d9a441;
+  --flash-b: #c08a2c;
+  --custom-a: #4f9a74;
+  --custom-b: #6fb58f;
+}
+
+/* Dev-only theme picker (components/ThemePreview.tsx) */
+.theme-preview {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.theme-preview__toggle {
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.theme-preview__panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 0.75rem;
+  width: min(300px, calc(100vw - 2rem));
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+  display: grid;
+  gap: 0.4rem;
+}
+
+.theme-preview__heading {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 0 0 0.25rem;
+}
+
+.theme-preview__option {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.6rem;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--border);
+  }
+
+  &.is-active {
+    border-color: var(--brand-accent);
+    background: rgba(var(--brand-accent-rgb), 0.1);
+  }
+}
+
+.theme-preview__desc {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.theme-preview__swatch {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.theme-preview__swatch--midnight { background: linear-gradient(135deg, #0b1220 50%, #fb7185 50%); }
+.theme-preview__swatch--ink { background: linear-gradient(135deg, #0c0c0d 50%, #e5484d 50%); }
+.theme-preview__swatch--forest { background: linear-gradient(135deg, #0c1713 50%, #d9a441 50%); }
