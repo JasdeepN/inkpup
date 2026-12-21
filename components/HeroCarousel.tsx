@@ -18,6 +18,9 @@ export default function HeroCarousel({
   const [index, setIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isVisible, setIsVisible] = useState(true);
+  // Slides whose photo has been requested. Starts with the first two, so the
+  // page downloads one photo up front and the next one just before it's shown.
+  const [mounted, setMounted] = useState<Set<number>>(() => new Set([0, 1]));
   const containerRef = useRef<HTMLDivElement | null>(null);
   const intervalRef = useRef<number | null>(null);
 
@@ -44,6 +47,18 @@ export default function HeroCarousel({
       if (intervalRef.current) window.clearInterval(intervalRef.current);
     };
   }, [isPlaying, isVisible, images.length, interval, prefersReducedMotion]);
+
+  useEffect(() => {
+    if (images.length === 0) return;
+    const next = (index + 1) % images.length;
+    setMounted((prev) => {
+      if (prev.has(index) && prev.has(next)) return prev;
+      const updated = new Set(prev);
+      updated.add(index);
+      updated.add(next);
+      return updated;
+    });
+  }, [index, images.length]);
 
   const handleImageClick = () => {
     if (images.length <= 1) return;
@@ -85,6 +100,7 @@ export default function HeroCarousel({
             aria-hidden={i !== index}
           >
             <div className="hero-carousel__slide-inner">
+              {mounted.has(i) && (
               <SmartImage
                 src={img.src}
                 alt={img.alt ?? img.caption ?? 'Hero image'}
@@ -93,6 +109,7 @@ export default function HeroCarousel({
                 priority={i === 0}
                 className="object-cover"
               />
+              )}
               {img.caption && <div className="hero-carousel__caption">{img.caption}</div>}
             </div>
           </div>

@@ -13,6 +13,7 @@ import {
   createCustomerFromInquiryAction,
   getCustomerForInquiryAction,
   saveUnifiedNotesAction,
+  updateInquiryAppointmentAction,
 } from '@/lib/admin-actions-inquiries';
 import { useInquiryWebSocket } from '@/lib/hooks/useInquiryWebSocket';
 import InquiryReplyForm from './InquiryReplyForm';
@@ -38,6 +39,9 @@ export default function InquiryDetail({
   const [showReplyForm, setShowReplyForm] = useState(false);
   const [templates, setTemplates] = useState<EmailTemplate[]>([]);
   const [emails, setEmails] = useState<InquiryEmail[]>([]);
+  const [emailsLoaded, setEmailsLoaded] = useState(false);
+  const [appointment, setAppointment] = useState(inquiry.appointment_at || '');
+  const [savedAppointment, setSavedAppointment] = useState(inquiry.appointment_at || '');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [showArchiveConfirm, setShowArchiveConfirm] = useState(false);
   const [notesSaved, setNotesSaved] = useState(false);
@@ -69,6 +73,7 @@ export default function InquiryDetail({
         getCustomerForInquiryAction(inquiry.id),
       ]);
       setTemplates(templatesData);
+      setEmailsLoaded(true);
       if (inquiryData.inquiry) {
         setEmails(inquiryData.inquiry.emails || []);
         // Sync status from server
@@ -134,6 +139,21 @@ export default function InquiryDetail({
         setCustomer(result.customer);
         setCurrentStatus('customer_created');
         onStatusChange?.('customer_created');
+      }
+      setTimeout(() => setMessage(null), 3000);
+    });
+  };
+
+  const handleSaveAppointment = (value: string) => {
+    startTransition(async () => {
+      if (onActionTaken) await onActionTaken();
+      const result = await updateInquiryAppointmentAction(inquiry.id, value);
+      if (result?.error) {
+        setMessage({ type: 'error', text: result.error });
+      } else {
+        setSavedAppointment(value);
+        setAppointment(value);
+        setMessage({ type: 'success', text: result?.success ?? 'Appointment saved' });
       }
       setTimeout(() => setMessage(null), 3000);
     });
@@ -216,7 +236,9 @@ export default function InquiryDetail({
         {inquiry.design_id && (
           <div>
             <span className="inquiry-detail__label">Design</span>
-            <span>#{inquiry.design_id}</span>
+            <span title={`Design ID ${inquiry.design_id}`}>
+              {inquiry.design_name || `#${inquiry.design_id}`}
+            </span>
           </div>
         )}
         {inquiry.placement && (
@@ -284,12 +306,52 @@ export default function InquiryDetail({
         )}
       </div>
 
+      {/* Agreed appointment: set after talking it through with the client */}
+      <div className="inquiry-detail__section">
+        <h4 className="inquiry-detail__label">Appointment</h4>
+        <p className="inquiry-detail__hint">
+          {savedAppointment
+            ? `Agreed for ${formatAppointment(savedAppointment)}`
+            : 'No time agreed yet. Save it here once you and the client settle on one.'}
+        </p>
+        <div className="inquiry-appointment">
+          <label className="sr-only" htmlFor={`appointment-${inquiry.id}`}>Appointment date and time</label>
+          <input
+            id={`appointment-${inquiry.id}`}
+            type="datetime-local"
+            className="inquiry-appointment__input"
+            value={appointment}
+            onChange={(e) => setAppointment(e.target.value)}
+            step={900}
+          />
+          <button
+            type="button"
+            className="btn btn--sm btn--primary"
+            onClick={() => handleSaveAppointment(appointment)}
+            disabled={isPending || !appointment || appointment === savedAppointment}
+          >
+            Save time
+          </button>
+          {savedAppointment && (
+            <button
+              type="button"
+              className="btn btn--sm btn--outline"
+              onClick={() => handleSaveAppointment('')}
+              disabled={isPending}
+            >
+              Clear
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* Status Progression */}
       <div className="inquiry-detail__section">
         <h4 className="inquiry-detail__label">Status</h4>
         <StatusProgression 
           currentStatus={statusForProgress}
           hasCustomer={!!customer}
+          onCreateCustomer={handleCreateCustomer}
           onStatusChange={handleStatusChange}
           onArchiveClick={handleArchiveClick}
           isPending={isPending}
@@ -329,6 +391,12 @@ export default function InquiryDetail({
       </div>
 
       {/* Conversation History */}
+      {!emailsLoaded && inquiry.replied_at && (
+        <div className="inquiry-detail__section">
+          <h4 className="inquiry-detail__label">Conversation History</h4>
+          <p className="inquiry-detail__hint">Loading conversation…</p>
+        </div>
+      )}
       {emails.length > 0 && (
         <div className="inquiry-detail__section">
           <div className="inquiry-detail__section-header">
@@ -372,7 +440,7 @@ export default function InquiryDetail({
       <div className="inquiry-detail__section">
         {showReplyForm ? (
           <InquiryReplyForm
-            inquiry={inquiry}
+            inquiry={{ ...inquiry, appointment_at: savedAppointment || null }}
             templates={templates}
             onCancel={() => setShowReplyForm(false)}
             onSent={handleReplySent}
@@ -399,6 +467,7 @@ export default function InquiryDetail({
 interface StatusProgressionProps {
   currentStatus: Inquiry['status'];
   hasCustomer: boolean;
+  onCreateCustomer: () => void;
   onStatusChange: (status: Inquiry['status']) => void;
   onArchiveClick: () => void;
   isPending: boolean;
@@ -407,6 +476,7 @@ interface StatusProgressionProps {
 function StatusProgression({ 
   currentStatus,
   hasCustomer,
+  onCreateCustomer,
   onStatusChange, 
   onArchiveClick,
   isPending 
@@ -441,8 +511,8 @@ function StatusProgression({
     
     const stageLevel = getStatusLevel(stage);
     
-    // Customer created requires having a customer
-    if (stage === 'customer_created' && !hasCustomer) return false;
+    // Without a profile yet, "Customer Created" creates one in the same click
+    if (stage === 'customer_created' && !hasCustomer) return true;
     
     // Can click if it's the current stage (to go back) or the next available stage
     // But must have completed previous stages
@@ -455,6 +525,10 @@ function StatusProgression({
 
   const handleStageClick = (stage: Stage) => {
     if (!canClickStage(stage)) return;
+    if (stage === 'customer_created' && !hasCustomer) {
+      onCreateCustomer();
+      return;
+    }
     
     const stageLevel = getStatusLevel(stage);
     
@@ -482,13 +556,13 @@ function StatusProgression({
   const getStageTitle = (stage: Stage): string => {
     if (isArchived) return 'Inquiry archived';
     if (!canClickStage(stage)) {
-      if (stage === 'customer_created' && !hasCustomer) {
-        return 'Create customer profile first';
-      }
       const prevStage = stages[stages.indexOf(stage) - 1];
       if (prevStage) {
         return `Complete "${stageLabels[prevStage].label}" first`;
       }
+    }
+    if (stage === 'customer_created' && !hasCustomer) {
+      return 'Create the customer profile and start tracking';
     }
     if (isStageCompleted(stage)) {
       return `${stageLabels[stage].label} ✓`;
@@ -536,7 +610,7 @@ function StatusProgression({
       {/* Helper text */}
       {!isArchived && currentLevel === 0 && !hasCustomer && (
         <p className="status-progression__hint">
-          Create a customer profile to start tracking progress
+          Click &quot;Customer Created&quot; to make a profile and start tracking
         </p>
       )}
       {!isArchived && hasCustomer && currentLevel < 1 && (
@@ -546,4 +620,20 @@ function StatusProgression({
       )}
     </div>
   );
+}
+
+/** Shows a saved YYYY-MM-DDTHH:mm appointment as e.g. "Tue, Jan 5, 2027, 2:00 PM". */
+function formatAppointment(value: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
+  if (!match) return value;
+  const [, y, m, d, hh, mm] = match.map(Number) as unknown as number[];
+  const date = new Date(y, m - 1, d, hh, mm);
+  return date.toLocaleString('en-CA', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
 }

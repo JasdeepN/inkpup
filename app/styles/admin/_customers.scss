@@ -96,7 +96,7 @@
     &:focus {
       outline: none;
       border-color: var(--accent, #f472b6);
-      box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.2);
+      box-shadow: 0 0 0 2px rgba(var(--brand-accent-rgb), 0.2);
     }
   }
 }

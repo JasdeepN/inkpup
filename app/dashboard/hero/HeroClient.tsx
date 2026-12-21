@@ -7,6 +7,7 @@ import {
   type ActionState,
 } from '../../../lib/admin-actions-pricing';
 import type { GalleryItem } from '../../../lib/gallery-types';
+import { getCategoryLabel } from '../../../lib/gallery-types';
 
 interface HeroClientProps {
   images: GalleryItem[];
@@ -19,8 +20,8 @@ export default function HeroClient({ images, carouselIds }: HeroClientProps) {
     if (carouselIds && carouselIds.length > 0) {
       return carouselIds;
     }
-    // Default: all images selected
-    return images.map(img => img.key || img.id);
+    // Default: the Hero folder's images, as the site shows them before a selection is saved
+    return defaultSelection(images);
   });
 
   const [state, formAction, isPending] = useActionState<ActionState, FormData>(
@@ -65,14 +66,14 @@ export default function HeroClient({ images, carouselIds }: HeroClientProps) {
       <div className="admin-card p-8 text-center text-gray-400">
         <p>No hero images available.</p>
         <p className="text-sm mt-2">
-          Upload images to the &quot;hero&quot; category in the Gallery to make them available here.
+          Upload photos in the Gallery to make them available here.
         </p>
       </div>
     );
   }
 
   // Check if selection has changed from saved state
-  const hasChanges = JSON.stringify(selectedKeys) !== JSON.stringify(carouselIds || images.map(img => img.key || img.id));
+  const hasChanges = JSON.stringify(selectedKeys) !== JSON.stringify(carouselIds || defaultSelection(images));
 
   return (
     <div className="space-y-6">
@@ -92,7 +93,7 @@ export default function HeroClient({ images, carouselIds }: HeroClientProps) {
           <div>
             <h3 className="text-lg font-medium text-white">Select Carousel Images</h3>
             <p className="text-sm text-gray-400">
-              Click images to toggle selection. Drag numbers to reorder. First image appears first.
+              Click a photo to add or remove it. Use the arrows to change the order; number 1 shows first.
             </p>
           </div>
           <form action={formAction}>
@@ -182,7 +183,9 @@ export default function HeroClient({ images, carouselIds }: HeroClientProps) {
                   </div>
                 )}
                 
-                <p className="mt-2 text-sm text-gray-400 truncate">{image.alt || key}</p>
+                <p className="mt-2 text-sm text-gray-400 truncate">
+                  {image.alt || 'Untitled'} · {getCategoryLabel(image.category)}
+                </p>
               </div>
             );
           })}
@@ -198,4 +201,9 @@ export default function HeroClient({ images, carouselIds }: HeroClientProps) {
       </div>
     </div>
   );
+}
+
+function defaultSelection(images: GalleryItem[]): string[] {
+  const hero = images.filter((img) => img.category === 'hero').map((img) => img.key || img.id);
+  return hero.length > 0 ? hero : images.slice(0, 1).map((img) => img.key || img.id);
 }

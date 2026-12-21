@@ -220,7 +220,7 @@ html.dark .admin-dashboard__list-item {
 .admin-dashboard__quick-links a:focus-visible {
   transform: translateY(-1px);
   border-color: var(--brand-accent);
-  background: rgba(251, 113, 133, 0.08);
+  background: rgba(var(--brand-accent-rgb), 0.08);
 }
 
 html.dark .admin-dashboard__quick-links a {
