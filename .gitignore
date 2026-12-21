@@ -93,7 +93,9 @@ TODO.IGNORE
 *.pid
 *.html.bak
 
-scripts/
+# Keep local helper scripts out of git, but track database migrations
+scripts/*
+!scripts/db/
 
 **.ignore
 
