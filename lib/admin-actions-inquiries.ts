@@ -1,5 +1,7 @@
 'use server';
 
+import { assertAdminSession } from './admin-session';
+
 import { revalidatePath } from 'next/cache';
 import { getD1Binding } from './db/d1';
 import {
@@ -7,6 +9,7 @@ import {
   getInquiryById,
   updateInquiryStatus,
   updateInquiryNotes,
+  updateInquiryAppointment,
   deleteInquiry,
   getUnreadCount,
 } from './db/inquiries';
@@ -46,6 +49,7 @@ export type InquiryWithEmails = Inquiry & {
 export async function getInquiriesAction(
   status?: InquiryStatus | 'all'
 ): Promise<{ inquiries: Inquiry[]; error?: string }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { inquiries: [], error: 'Database not available' };
@@ -61,6 +65,7 @@ export async function getInquiriesAction(
 export async function getInquiryAction(
   id: number
 ): Promise<{ inquiry: InquiryWithEmails | null; error?: string }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { inquiry: null, error: 'Database not available' };
@@ -79,6 +84,7 @@ export async function getInquiryAction(
  * Get unread inquiry count for badge
  */
 export async function getUnreadCountAction(): Promise<number> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) return 0;
   return getUnreadCount(db);
@@ -88,6 +94,7 @@ export async function getUnreadCountAction(): Promise<number> {
  * Get all templates for reply dropdown
  */
 export async function getTemplatesForReplyAction(): Promise<EmailTemplate[]> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) return [];
   return getTemplates(db);
@@ -104,6 +111,7 @@ export async function updateInquiryStatusAction(
   id: number,
   status: InquiryStatus
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -131,6 +139,7 @@ export async function updateInquiryNotesAction(
   id: number,
   notes: string
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -146,9 +155,38 @@ export async function updateInquiryNotesAction(
 }
 
 /**
+ * Save the appointment time agreed with the client (or clear it with an empty value).
+ * Expects a local date-time from an <input type="datetime-local">: YYYY-MM-DDTHH:mm.
+ */
+export async function updateInquiryAppointmentAction(
+  id: number,
+  appointmentAt: string
+): Promise<ActionState> {
+  await assertAdminSession();
+  const db = getD1Binding();
+  if (!db) {
+    return { error: 'Database not available' };
+  }
+
+  const value = appointmentAt.trim();
+  if (value && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) {
+    return { error: 'Pick a date and time' };
+  }
+
+  const success = await updateInquiryAppointment(db, id, value || null);
+  if (!success) {
+    return { error: 'Failed to save the appointment' };
+  }
+
+  revalidatePath('/dashboard/inquiries');
+  return { success: value ? 'Appointment saved' : 'Appointment cleared' };
+}
+
+/**
  * Delete an inquiry
  */
 export async function deleteInquiryAction(id: number): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -177,6 +215,7 @@ export async function sendReplyAction(
   body: string,
   variables?: Record<string, string>
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -192,7 +231,7 @@ export async function sendReplyAction(
   const inquiryVars: Record<string, string> = {
     name: inquiry.name,
     email: inquiry.email,
-    design: inquiry.design_id || 'your design',
+    design: inquiry.design_name || inquiry.design_id || 'your design',
     ...variables,
   };
 
@@ -248,6 +287,7 @@ export async function sendTemplateReplyAction(
   templateId: number,
   customVariables?: Record<string, string>
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -282,6 +322,7 @@ import type { Customer } from './schemas/customer';
 export async function createCustomerFromInquiryAction(
   inquiryId: number
 ): Promise<{ customer: Customer | null; error?: string }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { customer: null, error: 'Database not available' };
@@ -333,6 +374,7 @@ export async function createCustomerFromInquiryAction(
 export async function getCustomerForInquiryAction(
   inquiryId: number
 ): Promise<{ customer: Customer | null; error?: string }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { customer: null, error: 'Database not available' };
@@ -354,6 +396,7 @@ export async function saveUnifiedNotesAction(
   inquiryId: number,
   notes: string
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };

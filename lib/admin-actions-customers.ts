@@ -1,5 +1,7 @@
 'use server';
 
+import { assertAdminSession } from './admin-session';
+
 import { revalidatePath } from 'next/cache';
 import { getD1Binding } from './db/d1';
 import {
@@ -40,6 +42,7 @@ export type ActionState = {
  * Get all customers
  */
 export async function getCustomersAction(): Promise<{ customers: Customer[]; error?: string }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { customers: [], error: 'Database not available' };
@@ -53,6 +56,7 @@ export async function getCustomersAction(): Promise<{ customers: Customer[]; err
  * Get a single customer by ID
  */
 export async function getCustomerAction(id: number): Promise<{ customer: Customer | null; error?: string }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { customer: null, error: 'Database not available' };
@@ -68,6 +72,7 @@ export async function getCustomerAction(id: number): Promise<{ customer: Custome
 export async function getCustomerWithDepositsAction(
   id: number
 ): Promise<{ customer: CustomerWithDepositsAndInquiries | null; error?: string }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { customer: null, error: 'Database not available' };
@@ -83,6 +88,7 @@ export async function getCustomerWithDepositsAction(
 export async function searchCustomersAction(
   query: string
 ): Promise<{ customers: Customer[]; error?: string }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { customers: [], error: 'Database not available' };
@@ -107,6 +113,7 @@ export async function createCustomerAction(
   _prev: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -147,6 +154,7 @@ export async function updateCustomerAction(
   _prev: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -185,6 +193,7 @@ export async function updateCustomerNotesAction(
   id: number,
   notes: string
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -203,6 +212,7 @@ export async function updateCustomerNotesAction(
  * Delete a customer
  */
 export async function deleteCustomerAction(id: number): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -225,6 +235,7 @@ export async function getOrCreateCustomerAction(
   name: string,
   phone?: string | null
 ): Promise<{ customer: Customer | null; error?: string }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { customer: null, error: 'Database not available' };

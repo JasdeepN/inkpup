@@ -111,6 +111,7 @@ describe('inquiries', () => {
         null, // phone
         'contact', // default inquiry_type
         null, // design_id
+        null, // design_name
         null, // message
         null, // placement
         null  // budget

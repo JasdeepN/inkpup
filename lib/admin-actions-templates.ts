@@ -1,5 +1,7 @@
 'use server';
 
+import { assertAdminSession } from './admin-session';
+
 import { revalidatePath } from 'next/cache';
 import { getD1Binding } from './db/d1';
 import {
@@ -36,6 +38,7 @@ export async function getTemplatesAction(): Promise<{
   templates: EmailTemplate[];
   error?: string;
 }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { templates: [], error: 'Database not available' };
@@ -51,6 +54,7 @@ export async function getTemplatesAction(): Promise<{
 export async function getTemplateAction(
   id: number
 ): Promise<{ template: EmailTemplate | null; error?: string }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { template: null, error: 'Database not available' };
@@ -75,6 +79,7 @@ export async function createTemplateAction(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -118,6 +123,7 @@ export async function updateTemplateAction(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -156,6 +162,7 @@ export async function updateTemplateDirectAction(
   id: number,
   data: { name?: string; subject?: string; body?: string }
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -183,6 +190,7 @@ export async function updateTemplateDirectAction(
  * Delete a template (only non-default)
  */
 export async function deleteTemplateAction(id: number): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };

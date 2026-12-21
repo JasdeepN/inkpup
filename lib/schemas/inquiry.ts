@@ -36,6 +36,8 @@ export const InquirySchema = z.object({
   phone: z.string().nullable(),
   inquiry_type: InquiryTypeSchema,
   design_id: z.string().nullable(),
+  design_name: z.string().nullable().optional(),
+  appointment_at: z.string().nullable().optional(), // Agreed appointment, ISO local date-time (YYYY-MM-DDTHH:mm)
   message: z.string().nullable(),
   placement: z.string().nullable(),
   budget: z.string().nullable(),
@@ -52,6 +54,7 @@ export const CreateInquirySchema = z.object({
   phone: z.string().optional().nullable(),
   inquiry_type: InquiryTypeSchema.optional().default('contact'),
   design_id: z.string().optional().nullable(),
+  design_name: z.string().optional().nullable(),
   message: z.string().optional().nullable(),
   placement: z.string().optional().nullable(),
   budget: z.string().optional().nullable(),
