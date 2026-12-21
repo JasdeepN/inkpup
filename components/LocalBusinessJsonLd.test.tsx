@@ -6,7 +6,7 @@ test('LocalBusinessJsonLd renders valid JSON-LD', () => {
   const { container } = render(
     <LocalBusinessJsonLd
       name="InkPup Tattoos"
-      url="https://www.inkpup.ca"
+      url="https://inkpup.ca"
       phone="(555) 555-5555"
       street="1275 Finch Ave W unit 111"
       city="North York"
@@ -28,7 +28,7 @@ test('LocalBusinessJsonLd includes geo coordinates when provided', () => {
   const { container } = render(
     <LocalBusinessJsonLd
       name="InkPup Tattoos"
-      url="https://www.inkpup.ca"
+      url="https://inkpup.ca"
       street="1275 Finch Ave W unit 111"
       city="North York"
       region="ON"
