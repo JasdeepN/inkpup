@@ -2,6 +2,30 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { createInquiryWithBinding } from '@/lib/db/inquiries';
 import type { InquiryType } from '@/lib/schemas/inquiry';
+import { listGalleryImages } from '@/lib/r2-server';
+import type { GalleryCategory } from '@/lib/gallery-types';
+
+/**
+ * Find a bookable design's display name from our own gallery.
+ * The name is never taken from the submitted form.
+ */
+async function lookupDesignName(designId: string | null): Promise<string | null> {
+  if (!designId) return null;
+  const categories: GalleryCategory[] = ['flash', 'available'];
+  for (const category of categories) {
+    try {
+      const result = listGalleryImages(category) as unknown as { asPromise?: () => Promise<{ items: Array<{ id: string; alt?: string }> }> };
+      const resolved = typeof result?.asPromise === 'function'
+        ? await result.asPromise()
+        : await (result as unknown as Promise<{ items: Array<{ id: string; alt?: string }> }>);
+      const match = resolved?.items?.find((item) => item.id === designId);
+      if (match) return match.alt?.trim() || null;
+    } catch {
+      // A failed lookup must not block the inquiry
+    }
+  }
+  return null;
+}
 
 // Using Resend Email API
 // Free tier: 3,000 emails/month, 100 emails/day
@@ -61,6 +85,7 @@ export async function POST(request: NextRequest) {
     const inquiryType: InquiryType = designId ? 'flash' : bookingType === 'custom' ? 'custom' : 'contact';
     const fullMessage = concept ? `${concept}${message ? '\n\n' + message : ''}` : message;
     const fullPlacement = placementSize || placement;
+    const designName = await lookupDesignName(designId);
     
     try {
       const inquiryResult = await createInquiryWithBinding({
@@ -69,6 +94,7 @@ export async function POST(request: NextRequest) {
         phone,
         inquiry_type: inquiryType,
         design_id: designId,
+        design_name: designName,
         message: fullMessage,
         placement: fullPlacement,
         budget,
@@ -101,7 +127,7 @@ export async function POST(request: NextRequest) {
     // Build email subject based on booking type
     let subject = `New Contact Form Submission from ${name}`;
     if (designId) {
-      subject = `🎨 Flash Booking Request - Design #${designId} - ${name}`;
+      subject = `🎨 Flash Booking Request - ${designName ?? `Design #${designId}`} - ${name}`;
     } else if (bookingType === 'custom') {
       subject = `✨ Custom Consultation Request - ${name}`;
     }
@@ -109,7 +135,7 @@ export async function POST(request: NextRequest) {
     // Build email body with conditional fields
     let textBody = `Name: ${name}\nEmail: ${email}\n`;
     if (phone) textBody += `Phone: ${phone}\n`;
-    if (designId) textBody += `\n🎨 FLASH DESIGN: #${designId}\n`;
+    if (designId) textBody += `\n🎨 FLASH DESIGN: ${designName ? `${designName} (#${designId})` : `#${designId}`}\n`;
     if (bookingType) textBody += `Booking Type: ${bookingType}\n`;
     if (placement) textBody += `Placement: ${placement}\n`;
     if (concept) textBody += `\nConcept:\n${concept}\n`;
@@ -117,17 +143,23 @@ export async function POST(request: NextRequest) {
     if (budget) textBody += `Budget Range: ${budget}\n`;
     if (message) textBody += `\nMessage:\n${message}`;
     
+    // Everything a visitor typed is escaped before it goes into the HTML email
+    const esc = (value: string) =>
+      value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const escLines = (value: string) => esc(value).replace(/\n/g, '<br>');
+    const designLabel = designName ? `${designName} (#${designId})` : `#${designId}`;
+
     let htmlBody = `<h2>${designId ? '🎨 Flash Booking Request' : bookingType === 'custom' ? '✨ Custom Consultation Request' : 'Contact Form Submission'}</h2>`;
-    htmlBody += `<p><strong>Name:</strong> ${name}</p>`;
-    htmlBody += `<p><strong>Email:</strong> ${email}</p>`;
-    if (phone) htmlBody += `<p><strong>Phone:</strong> ${phone}</p>`;
-    if (designId) htmlBody += `<p><strong>Flash Design:</strong> #${designId}</p>`;
-    if (bookingType) htmlBody += `<p><strong>Booking Type:</strong> ${bookingType}</p>`;
-    if (placement) htmlBody += `<p><strong>Placement:</strong> ${placement}</p>`;
-    if (concept) htmlBody += `<p><strong>Concept:</strong></p><p>${concept.replace(/\n/g, '<br>')}</p>`;
-    if (placementSize) htmlBody += `<p><strong>Placement & Size:</strong> ${placementSize}</p>`;
-    if (budget) htmlBody += `<p><strong>Budget Range:</strong> ${budget}</p>`;
-    if (message) htmlBody += `<p><strong>${designId ? 'Additional Notes' : bookingType === 'custom' ? 'Reference Ideas' : 'Message'}:</strong></p><p>${message.replace(/\n/g, '<br>')}</p>`;
+    htmlBody += `<p><strong>Name:</strong> ${esc(name)}</p>`;
+    htmlBody += `<p><strong>Email:</strong> ${esc(email)}</p>`;
+    if (phone) htmlBody += `<p><strong>Phone:</strong> ${esc(phone)}</p>`;
+    if (designId) htmlBody += `<p><strong>Flash Design:</strong> ${esc(designLabel)}</p>`;
+    if (bookingType) htmlBody += `<p><strong>Booking Type:</strong> ${esc(bookingType)}</p>`;
+    if (placement) htmlBody += `<p><strong>Placement:</strong> ${esc(placement)}</p>`;
+    if (concept) htmlBody += `<p><strong>Concept:</strong></p><p>${escLines(concept)}</p>`;
+    if (placementSize) htmlBody += `<p><strong>Placement & Size:</strong> ${esc(placementSize)}</p>`;
+    if (budget) htmlBody += `<p><strong>Budget Range:</strong> ${esc(budget)}</p>`;
+    if (message) htmlBody += `<p><strong>${designId ? 'Additional Notes' : bookingType === 'custom' ? 'Reference Ideas' : 'Message'}:</strong></p><p>${escLines(message)}</p>`;
 
     try {
       const { data, error } = await resend.emails.send({

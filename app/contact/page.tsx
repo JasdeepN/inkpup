@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { isCalendlyBookingEnabled } from '../../lib/featureFlags';
 import RevealOnScroll from '../../components/animations/RevealOnScroll';
@@ -28,6 +28,46 @@ function ContactFormAlerts() {
   return null;
 }
 
+type BookedDesign = { id: string; src: string; alt: string };
+
+/**
+ * Looks up the flash design being booked so the form can show its name and
+ * picture instead of its internal ID. Only designs from our own gallery are shown.
+ */
+function useBookedDesign(designId: string | null | undefined) {
+  const [design, setDesign] = useState<BookedDesign | null>(null);
+
+  useEffect(() => {
+    if (!designId) {
+      setDesign(null);
+      return;
+    }
+    let cancelled = false;
+    const load = async () => {
+      for (const category of ['flash', 'available']) {
+        try {
+          const res = await fetch(`/api/gallery?category=${category}`);
+          if (!res.ok) continue;
+          const payload = (await res.json()) as { items?: BookedDesign[] };
+          const match = payload.items?.find((item) => item.id === designId);
+          if (match) {
+            if (!cancelled) setDesign({ id: match.id, src: match.src, alt: match.alt });
+            return;
+          }
+        } catch {
+          // Leave the form usable even if the lookup fails
+        }
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [designId]);
+
+  return design;
+}
+
 function ContactFormContent() {
   const searchParams = useSearchParams();
   const urlDesign = searchParams?.get('design');
@@ -41,6 +81,7 @@ function ContactFormContent() {
   };
   
   const [formType, setFormType] = useState<'contact' | 'flash' | 'custom'>(getInitialFormType());
+  const bookedDesign = useBookedDesign(urlDesign);
   
   const isFlashBooking = formType === 'flash';
   const isCustomConsultation = formType === 'custom';
@@ -50,9 +91,9 @@ function ContactFormContent() {
   
   if (isFlashBooking) {
     formTitle = "Book Flash Design";
-    formDescription = urlDesign 
-      ? `You're booking design #${urlDesign}. Fill out the form below and I'll confirm availability within 24 hours.`
-      : "Fill out the form below and I'll confirm availability within 24 hours.";
+    formDescription = urlDesign
+      ? "Tell me a little about placement and size, and I'll get back to you within 24 hours to talk it through and offer times."
+      : "Tell me which design you'd like, and I'll get back to you within 24 hours to talk it through and offer times.";
   } else if (isCustomConsultation) {
     formTitle = "Request Custom Consultation";
     formDescription = "Tell me about your custom tattoo vision. I'll review your request and respond within 48 hours with next steps.";
@@ -65,6 +106,17 @@ function ContactFormContent() {
         {formDescription && <p className="text-muted">{formDescription}</p>}
       </div>
       
+      {isFlashBooking && bookedDesign && (
+        <div className="booked-design" data-testid="booked-design">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={bookedDesign.src} alt={bookedDesign.alt} className="booked-design__img" width={96} height={96} />
+          <div>
+            <p className="booked-design__label">Design you&apos;re asking about</p>
+            <p className="booked-design__name">{bookedDesign.alt || 'Flash design'}</p>
+          </div>
+        </div>
+      )}
+
       <Suspense fallback={null}>
         <ContactFormAlerts />
       </Suspense>

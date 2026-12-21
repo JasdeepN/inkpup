@@ -113,10 +113,9 @@ export default async function FlashPage() {
                   
                   <div className="flash-card__content">
                     <h3 className="flash-card__title">{design.alt}</h3>
-                    {design.caption && (
+                    {design.caption && design.caption.trim() !== design.alt?.trim() && (
                       <p className="flash-card__caption">{design.caption}</p>
                     )}
-                    <p className="flash-card__id">Design ID: {design.id}</p>
                     
                     <Link 
                       href={`/contact?design=${design.id}`}

@@ -59,6 +59,7 @@ export default function GalleryView({ initialCategory, initialData }: GalleryVie
   const [imageMeta, setImageMeta] = useState<{ naturalWidth: number; naturalHeight: number } | null>(null);
   const [modalSize, setModalSize] = useState<{ width: number; height: number } | null>(null);
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
 
   const items = useMemo(() => itemsByCategory[activeCategory] ?? [], [activeCategory, itemsByCategory]);
   const fallbackState = fallbackByCategory[activeCategory] ?? { fallback: false, usedBundledFallback: false };
@@ -213,6 +214,28 @@ export default function GalleryView({ initialCategory, initialData }: GalleryVie
     }
   }, []);
 
+  // Show the viewer as a real modal: it goes on the top layer (above the sticky
+  // header), gets a dimmed backdrop, traps focus and closes on Escape.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!selected || !dialog) return;
+    if (!dialog.open) {
+      try {
+        if (typeof dialog.showModal !== 'function') throw new Error('showModal unsupported');
+        dialog.showModal();
+      } catch {
+        // Older browsers (and jsdom) show it as a plain open dialog
+        dialog.setAttribute('open', '');
+      }
+    }
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => {
+      root.style.overflow = previousOverflow;
+    };
+  }, [selected]);
+
   // Phase 2.1: Navigate to next/previous image with View Transitions
   const navigateImage = useCallback((direction: 'next' | 'prev') => {
     if (!selected) return;
@@ -246,13 +269,26 @@ export default function GalleryView({ initialCategory, initialData }: GalleryVie
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         navigateImage('prev');
+      } else if (e.key === 'Escape') {
+        // A modal dialog handles Escape through onCancel; this covers browsers
+        // (and tests) where it could not be opened as a modal.
+        const dialog = dialogRef.current;
+        let isModal = false;
+        try {
+          isModal = Boolean(dialog?.matches(':modal'));
+        } catch {
+          isModal = false;
+        }
+        if (!isModal) {
+          e.preventDefault();
+          closeModal();
+        }
       }
-      // Note: Escape is handled by dialog's onCancel
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selected, navigateImage]);
+  }, [selected, navigateImage, closeModal]);
 
   // Phase 2.2: Swipe gesture state
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -340,14 +376,17 @@ export default function GalleryView({ initialCategory, initialData }: GalleryVie
 
       {selected && (
         <dialog
+          ref={dialogRef}
           className="gallery-modal"
-          open
           aria-label={selected.alt ?? 'Artwork preview'}
+          onClick={(event) => {
+            // A click on the backdrop (the dialog itself, not its content) closes it
+            if (event.target === event.currentTarget) closeModal();
+          }}
           onCancel={(event: SyntheticEvent<HTMLDialogElement>) => {
             event.preventDefault();
             closeModal();
           }}
-          onClose={closeModal}
           // Assign view-transition-name for modal container when supported
           {...(supportsViewTransitions() ? { style: { viewTransitionName: 'gallery-modal' } as any } : {})}
         >
@@ -382,7 +421,6 @@ export default function GalleryView({ initialCategory, initialData }: GalleryVie
             
             <div
               className="gallery-modal__image"
-              style={modalSize ? { width: `${modalSize.width}px`, height: `${modalSize.height}px` } : undefined}
             >
               <SmartImage
                 src={selected.src}
@@ -405,10 +443,13 @@ export default function GalleryView({ initialCategory, initialData }: GalleryVie
                 </>
               )}
               {/* Navigation hint */}
-              <p className="gallery-modal__nav-hint">
-                {currentIndex + 1} / {items.length}
-                <span className="gallery-modal__nav-hint-keys"> · ← → to navigate</span>
-              </p>
+              {items.length > 1 && (
+                <p className="gallery-modal__nav-hint">
+                  {currentIndex + 1} / {items.length}
+                  <span className="gallery-modal__nav-hint-keys"> · ← → to navigate</span>
+                  <span className="gallery-modal__nav-hint-touch"> · swipe to navigate</span>
+                </p>
+              )}
             </div>
           </div>
         </dialog>
