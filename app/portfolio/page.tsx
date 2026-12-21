@@ -11,18 +11,43 @@ export async function generateMetadata() {
   });
 }
 
+// Read the gallery on each request so new uploads show up without a redeploy
+export const dynamic = 'force-dynamic';
+
 const DEFAULT_CATEGORY: GalleryCategory = 'healed';
+// Tabs in the order they're tried when picking which one to open on
+const TAB_ORDER: GalleryCategory[] = ['healed', 'available', 'flash', 'art'];
 const EXCLUDED_CATEGORIES: GalleryCategory[] = ['hero'];
 
 function filterExcludedCategories(items: GalleryItem[]): GalleryItem[] {
   return items.filter(item => !EXCLUDED_CATEGORIES.includes(item.category));
 }
 
-export default async function PortfolioPage() {
-  const legacyResult = listGalleryImages(DEFAULT_CATEGORY);
-  const resolved = typeof (legacyResult as { asPromise?: () => Promise<any> })?.asPromise === 'function'
+async function loadCategory(category: GalleryCategory) {
+  const legacyResult = listGalleryImages(category);
+  return typeof (legacyResult as { asPromise?: () => Promise<any> })?.asPromise === 'function'
     ? await legacyResult.asPromise()
     : await legacyResult;
+}
+
+export default async function PortfolioPage() {
+  // Open on the first tab that has work in it, rather than an empty "Healed" tab
+  let initialCategory = DEFAULT_CATEGORY;
+  let resolved = await loadCategory(DEFAULT_CATEGORY);
+  if (!resolved.items?.length) {
+    for (const category of TAB_ORDER.filter((c) => c !== DEFAULT_CATEGORY)) {
+      try {
+        const candidate = await loadCategory(category);
+        if (candidate.items?.length) {
+          initialCategory = category;
+          resolved = candidate;
+          break;
+        }
+      } catch {
+        // Keep the default tab if another category can't be read
+      }
+    }
+  }
 
   return (
     <section className="portfolio-gallery">
@@ -34,7 +59,7 @@ export default async function PortfolioPage() {
       </RevealOnScroll>
       <RevealOnScroll delay={100}>
         <GalleryView
-          initialCategory={DEFAULT_CATEGORY}
+          initialCategory={initialCategory}
           initialData={{
             items: filterExcludedCategories(resolved.items),
             fallback: resolved.isFallback,
