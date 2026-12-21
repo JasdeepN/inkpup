@@ -21,9 +21,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        # dagger/ci.mjs imports the @dagger.io/dagger SDK on the runner
+        run: npm ci --no-audit --no-fund
 
       - name: Install Dagger CLI
-        run: curl -L https://dl.dagger.io/dagger/install.sh | sh
+        # Keep the CLI on the same version as the @dagger.io/dagger SDK in package-lock.json
+        run: |
+          DAGGER_VERSION=$(node -p "require('./package-lock.json').packages['node_modules/@dagger.io/dagger'].version")
+          curl -fsSL https://dl.dagger.io/dagger/install.sh | DAGGER_VERSION="$DAGGER_VERSION" sh
 
       - name: Run Dagger CI pipeline
         run: ./bin/dagger run node dagger/ci.mjs
