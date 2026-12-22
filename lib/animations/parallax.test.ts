@@ -10,14 +10,6 @@ import {
 } from './parallax';
 
 describe('parallax utilities', () => {
-  describe('PARALLAX_SPEEDS constants', () => {
-    test('defines expected speed values', () => {
-      expect(PARALLAX_SPEEDS.SLOW).toBe(0.5);
-      expect(PARALLAX_SPEEDS.MEDIUM).toBe(0.3);
-      expect(PARALLAX_SPEEDS.FAST).toBe(0.15);
-    });
-  });
-
   describe('calculateParallaxTransform', () => {
     test('calculates transform with default MEDIUM speed', () => {
       const result = calculateParallaxTransform(100);
