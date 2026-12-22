@@ -60,7 +60,8 @@ ADMIN_PORTAL_HOSTS = "${ADMIN_PORTAL_HOSTS}"
 ADMIN_PORTAL_PASSWORD = "${ADMIN_PORTAL_PASSWORD}"
 ADMIN_SESSION_SECRET = "${ADMIN_SESSION_SECRET}"
 # Email
-CONTACT_EMAIL = "${CONTACT_EMAIL}"
+# Dev sends booking notifications to the test mailbox (workers/e2e-mailbox), not a real inbox
+CONTACT_EMAIL = "inkpup-e2e@notify.inkpup.ca"
 RESEND_API_KEY = "${RESEND_API_KEY}"
 RESEND_WEBHOOK_SECRET = "${RESEND_WEBHOOK_SECRET}"
 
