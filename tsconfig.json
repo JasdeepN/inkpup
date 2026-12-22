@@ -44,6 +44,7 @@
   ],
   "exclude": [
     "node_modules",
+    "workers/e2e-mailbox",
     "tests/cypress",
     "**/*.test.ts",
     "**/*.test.tsx",
