@@ -1,5 +1,7 @@
 'use server';
 
+import { assertAdminSession } from './admin-session';
+
 /**
  * Server actions for pricing admin CRUD operations
  * Uses Zod validation schemas and D1 database functions
@@ -54,6 +56,7 @@ export async function createStyleAction(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -109,6 +112,7 @@ export async function updateStyleAction(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -173,6 +177,7 @@ export async function deleteStyleAction(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -206,6 +211,7 @@ export async function createSizeAction(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -249,6 +255,7 @@ export async function updateSizeAction(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -301,6 +308,7 @@ export async function deleteSizeAction(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -334,6 +342,7 @@ export async function createColorAction(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -376,6 +385,7 @@ export async function updateColorAction(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -425,6 +435,7 @@ export async function deleteColorAction(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -455,6 +466,7 @@ export async function deleteColorAction(
  * Get the active hero image ID from site settings
  */
 export async function getActiveHeroId(): Promise<string | null> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return null;
@@ -469,6 +481,7 @@ export async function setActiveHeroAction(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -495,6 +508,7 @@ export async function setActiveHeroAction(
  * Returns null if no selection has been made (show all images).
  */
 export async function getHeroCarouselIds(): Promise<string[] | null> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return null;
@@ -520,6 +534,7 @@ export async function updateHeroCarouselAction(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };

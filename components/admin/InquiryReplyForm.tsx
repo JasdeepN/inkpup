@@ -23,10 +23,12 @@ export default function InquiryReplyForm({
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [showPreview, setShowPreview] = useState(false);
+  // Prefill {{date}} and {{time}} from the appointment saved on the inquiry, if any
+  const savedAppointment = splitAppointment(inquiry.appointment_at);
   const [customVariables, setCustomVariables] = useState<Record<string, string>>({
     amount: '100',
-    date: '',
-    time: '',
+    date: savedAppointment.date,
+    time: savedAppointment.time,
   });
   const [error, setError] = useState<string | null>(null);
 
@@ -34,7 +36,7 @@ export default function InquiryReplyForm({
   const inquiryVariables: Record<string, string> = {
     name: inquiry.name,
     email: inquiry.email,
-    design: inquiry.design_id || 'your design',
+    design: inquiry.design_name || inquiry.design_id || 'your design',
     phone: inquiry.phone || '',
     ...customVariables,
   };
@@ -233,4 +235,15 @@ export default function InquiryReplyForm({
       </div>
     </div>
   );
+}
+
+function splitAppointment(value: string | null | undefined): { date: string; time: string } {
+  const match = value ? /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value) : null;
+  if (!match) return { date: '', time: '' };
+  const [, y, m, d, hh, mm] = match.map(Number) as unknown as number[];
+  const when = new Date(y, m - 1, d, hh, mm);
+  return {
+    date: when.toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
+    time: when.toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' }),
+  };
 }

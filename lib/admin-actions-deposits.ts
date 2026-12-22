@@ -1,5 +1,7 @@
 'use server';
 
+import { assertAdminSession } from './admin-session';
+
 import { revalidatePath } from 'next/cache';
 import { getD1Binding } from './db/d1';
 import {
@@ -41,6 +43,7 @@ export type ActionState = {
  * Get all deposits
  */
 export async function getDepositsAction(): Promise<{ deposits: Deposit[]; error?: string }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { deposits: [], error: 'Database not available' };
@@ -54,6 +57,7 @@ export async function getDepositsAction(): Promise<{ deposits: Deposit[]; error?
  * Get a single deposit by ID
  */
 export async function getDepositAction(id: number): Promise<{ deposit: Deposit | null; error?: string }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { deposit: null, error: 'Database not available' };
@@ -69,6 +73,7 @@ export async function getDepositAction(id: number): Promise<{ deposit: Deposit |
 export async function getDepositsByCustomerAction(
   customerId: number
 ): Promise<{ deposits: Deposit[]; error?: string }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { deposits: [], error: 'Database not available' };
@@ -84,6 +89,7 @@ export async function getDepositsByCustomerAction(
 export async function getDepositsByInquiryAction(
   inquiryId: number
 ): Promise<{ deposits: Deposit[]; error?: string }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { deposits: [], error: 'Database not available' };
@@ -99,6 +105,7 @@ export async function getDepositsByInquiryAction(
 export async function getDepositsByStatusAction(
   status: DepositStatus
 ): Promise<{ deposits: Deposit[]; error?: string }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { deposits: [], error: 'Database not available' };
@@ -120,6 +127,7 @@ export async function getTotalDepositsAction(
   startDate?: string,
   endDate?: string
 ): Promise<{ total: number; count: number; error?: string }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { total: 0, count: 0, error: 'Database not available' };
@@ -140,6 +148,7 @@ export async function createDepositAction(
   _prev: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -183,6 +192,7 @@ export async function updateDepositAction(
   _prev: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -224,6 +234,7 @@ export async function updateDepositAction(
  * Mark a deposit as received
  */
 export async function markDepositReceivedAction(id: number): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -243,6 +254,7 @@ export async function markDepositReceivedAction(id: number): Promise<ActionState
  * Mark a deposit as refunded
  */
 export async function markDepositRefundedAction(id: number): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -262,6 +274,7 @@ export async function markDepositRefundedAction(id: number): Promise<ActionState
  * Delete a deposit
  */
 export async function deleteDepositAction(id: number): Promise<ActionState> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { error: 'Database not available' };
@@ -292,6 +305,7 @@ export async function quickCreateDepositAction(
   method: string = 'e-transfer',
   inquiryId?: number
 ): Promise<{ deposit: Deposit | null; error?: string }> {
+  await assertAdminSession();
   const db = getD1Binding();
   if (!db) {
     return { deposit: null, error: 'Database not available' };

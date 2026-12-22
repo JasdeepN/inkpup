@@ -38,8 +38,8 @@
 }
 
 .service-explainer__card--custom:hover {
-  box-shadow: 0 20px 40px rgba(139, 92, 246, 0.25);
-  border-color: rgba(139, 92, 246, 0.3);
+  box-shadow: 0 20px 40px rgba(var(--brand-accent-2-rgb), 0.25);
+  border-color: rgba(var(--brand-accent-2-rgb), 0.3);
 }
 
 .service-explainer__icon {

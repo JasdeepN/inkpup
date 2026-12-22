@@ -163,10 +163,10 @@ html.dark .admin-shell {
 .admin-alert {
   border-radius: var(--admin-radius-lg);
   padding: 1rem 1.25rem;
-  background: rgba(251, 113, 133, 0.12);
+  background: rgba(var(--brand-accent-rgb), 0.12);
   border-left: 4px solid var(--brand-accent);
   color: var(--text);
-  box-shadow: 0 20px 45px rgba(251, 113, 133, 0.18);
+  box-shadow: 0 20px 45px rgba(var(--brand-accent-rgb), 0.18);
 }
 
 .admin-alert--warning {

@@ -29,7 +29,7 @@
   padding: 2rem;
   max-width: 500px;
   margin: 0 auto;
-  border-color: rgba(255, 107, 53, 0.2);
+  border-color: rgba(var(--brand-accent-rgb), 0.2);
 }
 
 .flash-pricing__title {
@@ -83,8 +83,8 @@
 
 .flash-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 20px 40px rgba(255, 107, 53, 0.2);
-  border-color: rgba(255, 107, 53, 0.3);
+  box-shadow: 0 20px 40px rgba(var(--brand-accent-rgb), 0.2);
+  border-color: rgba(var(--brand-accent-rgb), 0.3);
 }
 
 .flash-card__image {
@@ -142,4 +142,34 @@
   font-size: 1.125rem;
   color: var(--muted);
   margin-bottom: 2rem;
+}
+
+/* Contact form: the flash design being asked about */
+.booked-design {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: rgba(var(--brand-accent-rgb), 0.06);
+}
+
+.booked-design__img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 0.6rem;
+  flex: none;
+}
+
+.booked-design__label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.booked-design__name {
+  font-weight: 700;
+  margin: 0.15rem 0 0;
 }

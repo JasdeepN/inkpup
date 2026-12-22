@@ -1,6 +1,7 @@
 // Main aggregator for all SCSS partials using @forward
 // This allows globals.scss to include everything with a single @use
 @forward './variables';
+@forward './themes';
 @forward './animations';
 @forward './base';
 @forward './components';

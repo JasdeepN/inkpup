@@ -111,20 +111,26 @@ export async function POST(request: NextRequest) {
       };
       console.log('[Resend Webhook] Using mock email body for dev testing');
     } else {
-      try {
-        const { data, error } = await getResend().emails.receiving.get(emailEvent.data.email_id);
-        if (error) {
-          console.warn('[Resend Webhook] Receiving API error:', error);
-        } else if (data) {
-          emailContent = {
-            text: data.text || '',
-            html: data.html || '',
-          };
-          console.log(`[Resend Webhook] Fetched email body: ${emailContent.text?.length || 0} chars text, ${emailContent.html?.length || 0} chars html`);
+      // The message body isn't in the webhook itself, so fetch it from Resend.
+      // Retry once: right after delivery the content can briefly be unavailable.
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const { data, error } = await getResend().emails.receiving.get(emailEvent.data.email_id);
+          if (error) {
+            console.warn(`[Resend Webhook] Receiving API error (attempt ${attempt}):`, error.name, error.message);
+          } else if (data) {
+            emailContent = {
+              text: data.text || '',
+              html: data.html || '',
+            };
+            console.log(`[Resend Webhook] Fetched email body: ${emailContent.text?.length || 0} chars text, ${emailContent.html?.length || 0} chars html`);
+            if (emailContent.text || emailContent.html) break;
+          }
+        } catch (fetchError) {
+          console.warn(`[Resend Webhook] Could not fetch email content (attempt ${attempt}):`, fetchError);
+          // Continue with empty body - we still want to record the email
         }
-      } catch (fetchError) {
-        console.warn('[Resend Webhook] Could not fetch email content:', fetchError);
-        // Continue with empty body - we still want to record the email
+        if (attempt === 1) await new Promise((resolve) => setTimeout(resolve, 1500));
       }
     }
 
@@ -149,7 +155,10 @@ export async function POST(request: NextRequest) {
     }
 
     // Store the inbound email
-    const emailBody = emailContent.text || emailContent.html || '(no body)';
+    const emailBody =
+      emailContent.text ||
+      (emailContent.html ? htmlToText(emailContent.html) : '') ||
+      "(The reply's text couldn't be loaded from Resend. Check the Resend dashboard under Receiving, and make sure the API key has full access, not sending only.)";
     const emailRecord = await createInboundEmail(db, {
       inquiry_id: inquiry.id,
       subject: emailEvent.data.subject,
@@ -196,4 +205,22 @@ export async function POST(request: NextRequest) {
   // Acknowledge other event types without processing
   console.log(`[Resend Webhook] Received event type: ${event.type} (not processed)`);
   return NextResponse.json({ ok: true, processed: false });
+}
+
+/** Rough HTML-to-text for replies that arrive without a plain-text part. */
+function htmlToText(html: string): string {
+  return html
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li|tr|h[1-6])>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }

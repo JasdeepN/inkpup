@@ -6,6 +6,9 @@ import { createPageMetadata } from '@/lib/site-metadata';
 import RevealOnScroll from '@/components/animations/RevealOnScroll';
 import type { GalleryItem } from '@/lib/gallery-types';
 
+// Read the gallery on each request so new flash shows up without a redeploy
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata(): Promise<Metadata> {
   return createPageMetadata({
     title: 'Flash Tattoos — Ready-to-Ink Designs',
@@ -113,10 +116,9 @@ export default async function FlashPage() {
                   
                   <div className="flash-card__content">
                     <h3 className="flash-card__title">{design.alt}</h3>
-                    {design.caption && (
+                    {design.caption && design.caption.trim() !== design.alt?.trim() && (
                       <p className="flash-card__caption">{design.caption}</p>
                     )}
-                    <p className="flash-card__id">Design ID: {design.id}</p>
                     
                     <Link 
                       href={`/contact?design=${design.id}`}

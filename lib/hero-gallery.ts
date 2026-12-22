@@ -3,6 +3,8 @@ import { listGalleryImages } from './r2-server';
 import type { GalleryCategory } from './gallery-types';
 import { getD1Binding, getSetting } from './db/d1';
 import { heroLogger as log } from './logger';
+import { cleanImageAlt } from './image-alt';
+import { GALLERY_CATEGORIES } from './gallery-types';
 
 export type HeroGalleryItem = Readonly<{
   src: string;
@@ -144,8 +146,11 @@ export const getHeroImages = cache(async (): Promise<HeroGalleryItem[]> => {
     });
 
     log.debug('filtered by prefix:', filtered.length);
-    
-    if (filtered.length === 0) {
+
+    // Fetch carousel selection from D1 - if set, filter to only selected images
+    const carouselIds = await getHeroCarouselIds();
+
+    if (filtered.length === 0 && !(carouselIds && carouselIds.length > 0)) {
       // No hero images found in the Hero folder — return a bundled broken image placeholder from /public
       log.warn('no images found, returning placeholder');
       return [
@@ -158,22 +163,35 @@ export const getHeroImages = cache(async (): Promise<HeroGalleryItem[]> => {
       ];
     }
 
-    const heroItems = filtered.map((it) => ({
+    const toHeroItem = (it: { src: string; alt?: string; caption?: string; key?: string }): HeroGalleryItem => ({
       src: it.src,
-      alt: it.alt || it.caption || 'Tattoo artwork',
-      caption: it.caption,
+      alt: cleanImageAlt(it.alt, it.caption) ?? 'Tattoo artwork by InkPup Tattoos',
+      // A caption that is only a file name isn't shown
+      caption: cleanImageAlt(it.caption) ?? undefined,
       key: it.key,
-    }));
-    
-    // Fetch carousel selection from D1 - if set, filter to only selected images
-    const carouselIds = await getHeroCarouselIds();
+    });
+    const heroItems = filtered.map(toHeroItem);
     
     let selectedItems: HeroGalleryItem[];
     if (carouselIds && carouselIds.length > 0) {
+      // The selection can include gallery work from other categories as well as the Hero folder
+      const otherCategories = GALLERY_CATEGORIES.filter(
+        (c) => c !== category && carouselIds.some((id) => id.startsWith(`${c}/`))
+      );
+      const otherItems: HeroGalleryItem[] = [];
+      for (const other of otherCategories) {
+        try {
+          const res = await listGalleryImages(other, { fallback: true }).asPromise();
+          otherItems.push(...(Array.isArray(res.items) ? res.items : []).map(toHeroItem));
+        } catch (error) {
+          log.warn('could not load carousel images from', other, error);
+        }
+      }
+      const candidates = [...heroItems, ...otherItems];
       // Filter and sort by the order in carouselIds
       const orderedItems: HeroGalleryItem[] = [];
       for (const id of carouselIds) {
-        const found = heroItems.find(item => 
+        const found = candidates.find(item => 
           item.key === id || 
           item.key?.endsWith(`/${id}`) || 
           item.key?.includes(id)
@@ -198,6 +216,17 @@ export const getHeroImages = cache(async (): Promise<HeroGalleryItem[]> => {
       log.debug('no carousel selection, using all with active hero first');
     }
     
+    if (selectedItems.length === 0) {
+      return [
+        {
+          src: '/hero-broken.svg',
+          alt: 'Image not available',
+          caption: 'Image not available',
+          key: 'hero-broken',
+        },
+      ];
+    }
+
     log.debug('returning hero items:', selectedItems.length);
     return selectedItems;
   } catch (err) {

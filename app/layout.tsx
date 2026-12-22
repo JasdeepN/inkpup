@@ -4,7 +4,8 @@ import Script from 'next/script';
 import ConditionalHeader from '../components/ConditionalHeader';
 import LocalBusinessJsonLd from '../components/LocalBusinessJsonLd';
 import PageTransitionWrapper from '../components/PageTransitionWrapper';
-import ParticlesBackground from '../components/ParticlesBackground';
+import ThemePreview from '../components/ThemePreview';
+import { DEFAULT_THEME, THEME_BOOT_SCRIPT } from '../lib/themes';
 import business from '../data/business.json';
 import { siteMetadata } from '../lib/site-metadata';
 
@@ -38,7 +39,11 @@ export default function RootLayout({ children }) {
   const debugAttr = process.env.NEXT_PUBLIC_VT_DEBUG === 'true' ? 'true' : undefined;
 
   return (
-    <html lang="en" className="dark" data-vt-debug={debugAttr}>
+    <html lang="en" className="dark" data-theme={DEFAULT_THEME} data-vt-debug={debugAttr} suppressHydrationWarning>
+      <head>
+        {/* Applies a previewed theme before first paint (dev and local only) */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body>
         <a
           href="#content"
@@ -47,7 +52,8 @@ export default function RootLayout({ children }) {
         >
           Skip to content
         </a>
-        <ParticlesBackground />
+        {/* Still background: two soft glows drawn by CSS, no animation or JavaScript */}
+        <div className="page-backdrop" aria-hidden="true" />
         {/* LocalBusiness JSON-LD - populated from `data/business.json` */}
         <LocalBusinessJsonLd
           name={business.name}
@@ -105,6 +111,8 @@ export default function RootLayout({ children }) {
             </div>
           </footer>
         </div>
+
+        <ThemePreview />
 
         {cfBeaconConfig && (
           <Script

@@ -17,8 +17,8 @@ export async function createInquiry(
   try {
     const result = await db
       .prepare(
-        `INSERT INTO inquiries (name, email, phone, inquiry_type, design_id, message, placement, budget, status, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'unread', CURRENT_TIMESTAMP)
+        `INSERT INTO inquiries (name, email, phone, inquiry_type, design_id, design_name, message, placement, budget, status, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'unread', CURRENT_TIMESTAMP)
          RETURNING id`
       )
       .bind(
@@ -27,6 +27,7 @@ export async function createInquiry(
         data.phone ?? null,
         data.inquiry_type ?? 'contact',
         data.design_id ?? null,
+        data.design_name ?? null,
         data.message ?? null,
         data.placement ?? null,
         data.budget ?? null
@@ -138,6 +139,28 @@ export async function updateInquiryNotes(
     return result.success;
   } catch (error) {
     console.error('[D1] Error updating inquiry notes:', error);
+    return false;
+  }
+}
+
+/**
+ * Save (or clear, with null) the appointment time agreed with the client.
+ * Stored as a local date-time string, YYYY-MM-DDTHH:mm, in the studio's time zone.
+ */
+export async function updateInquiryAppointment(
+  db: D1Database,
+  id: number,
+  appointmentAt: string | null
+): Promise<boolean> {
+  try {
+    const result = await db
+      .prepare('UPDATE inquiries SET appointment_at = ? WHERE id = ?')
+      .bind(appointmentAt, id)
+      .run();
+
+    return result.success;
+  } catch (error) {
+    console.error('[D1] Error updating inquiry appointment:', error);
     return false;
   }
 }

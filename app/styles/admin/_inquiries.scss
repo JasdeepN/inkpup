@@ -819,3 +819,26 @@ html.dark .inquiry-reply-form__textarea,
   border-radius: 0.25rem;
   margin-right: 0.5rem;
 }
+
+/* Agreed appointment on the inquiry page */
+.inquiry-appointment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.inquiry-appointment__input {
+  background: var(--admin-input-bg);
+  border: 1px solid var(--admin-input-border);
+  border-radius: var(--admin-radius-sm);
+  color: var(--text);
+  padding: 0.5rem 0.75rem;
+  color-scheme: dark;
+}
+
+.inquiry-detail__hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem;
+}

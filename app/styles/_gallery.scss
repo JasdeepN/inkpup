@@ -7,6 +7,9 @@
 .portfolio-gallery {
   display: flex;
   flex-direction: column;
+  /* Hover glows and entrance animations must never cause sideways scrolling */
+  overflow-x: clip;
+  min-width: 0;
   gap: clamp(2rem, 5vw, 3rem);
   padding-bottom: clamp(3rem, 8vw, 5rem);
 }
@@ -75,7 +78,7 @@
 .gallery-filter:focus-visible {
   border-color: var(--nav-link-hover);
   color: var(--nav-link-hover);
-  background: rgba(251, 113, 133, 0.08);
+  background: rgba(var(--brand-accent-rgb), 0.08);
 }
 
 /* Phase 1.5: Filter button micro-interactions */
@@ -85,10 +88,10 @@
 }
 
 .gallery-filter--active {
-  background: linear-gradient(120deg, rgba(251, 113, 133, 0.2), rgba(96, 165, 250, 0.18));
-  border-color: rgba(251, 113, 133, 0.45);
+  background: linear-gradient(120deg, rgba(var(--brand-accent-rgb), 0.2), rgba(var(--brand-accent-2-rgb), 0.18));
+  border-color: rgba(var(--brand-accent-rgb), 0.45);
   color: var(--header-text);
-  box-shadow: 0 0 20px rgba(251, 113, 133, 0.15);
+  box-shadow: 0 0 20px rgba(var(--brand-accent-rgb), 0.15);
 }
 
 /* Filter button stagger animation on load */
@@ -133,7 +136,8 @@
 .gallery-grid {
   display: grid;
   gap: 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  /* auto-fill keeps a lone picture at card size instead of stretching it full width */
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
   position: relative;
   --cursor-x: 50%;
   --cursor-y: 50%;
@@ -144,11 +148,11 @@
   .gallery-grid::after {
     content: '';
     position: absolute;
-    inset: -50px;
+    inset: 0;
     pointer-events: none;
     background: radial-gradient(
       600px circle at var(--cursor-x) var(--cursor-y),
-      rgba(251, 113, 133, 0.07),
+      rgba(var(--brand-accent-rgb), 0.07),
       transparent 40%
     );
     opacity: 0;
@@ -193,9 +197,9 @@
   inset: -2px;
   background: linear-gradient(
     45deg,
-    rgba(251, 113, 133, 0.6),
-    rgba(96, 165, 250, 0.5),
-    rgba(251, 113, 133, 0.6)
+    rgba(var(--brand-accent-rgb), 0.6),
+    rgba(var(--brand-accent-2-rgb), 0.5),
+    rgba(var(--brand-accent-rgb), 0.6)
   );
   background-size: 200% 200%;
   border-radius: calc(1rem + 2px);
@@ -379,7 +383,7 @@
 .gallery-card:hover,
 .gallery-card:focus-within {
   transform: translateY(-8px);
-  border-color: rgba(251, 113, 133, 0.5);
+  border-color: rgba(var(--brand-accent-rgb), 0.5);
   box-shadow: 0 28px 55px rgba(5, 12, 28, 0.35);
 }
 
@@ -414,32 +418,34 @@
 }
 
 .gallery-modal {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
+  /* Opened with showModal(), so it sits on the top layer above the header */
   border: none;
-  border-radius: 1.2rem;
-  padding: 1rem;
+  padding: 0;
+  margin: auto;
   background: transparent;
-  width: 100%;
-  z-index: 80;
+  max-width: 100vw;
+  max-height: 100dvh;
+  overflow: visible;
+  color: var(--text);
 }
 
 .gallery-modal::backdrop {
-  background: rgba(4, 10, 20, 0.75);
+  background: rgba(2, 6, 14, 0.88);
   backdrop-filter: blur(6px);
 }
 
 .gallery-modal__content {
   position: relative;
+  display: flex;
+  flex-direction: column;
   background: var(--surface);
   border-radius: 1.2rem;
   overflow: hidden;
   border: 1px solid var(--border);
   box-shadow: 0 45px 85px rgba(5, 12, 28, 0.45);
   pointer-events: auto;
-  width: min(960px, 90vw);
+  width: min(960px, 94vw);
+  max-height: 94dvh;
 }
 
 .gallery-modal__close {
@@ -461,21 +467,22 @@
 .gallery-modal__close:hover,
 .gallery-modal__close:focus-visible {
   transform: scale(1.05);
-  background: rgba(251, 113, 133, 0.75);
+  background: rgba(var(--brand-accent-rgb), 0.75);
 }
 
 .gallery-modal__image {
   position: relative;
-  width: min(80vw, 720px);
-  height: min(80vh, 620px);
+  width: 100%;
+  /* Leave room for the footer so the picture is never cut off */
+  height: min(calc(94dvh - 7rem), 760px);
   max-width: 100%;
-  max-height: 90vh;
   margin: 0 auto;
+  flex: 1 1 auto;
 }
 
 .gallery-modal__img {
   object-fit: contain;
-  background: radial-gradient(circle at center, rgba(14, 25, 45, 0.9), rgba(6, 11, 20, 0.95));
+  background: var(--surface);
 }
 
 .gallery-modal__footer {
@@ -519,7 +526,7 @@
 
 .gallery-modal__nav:hover,
 .gallery-modal__nav:focus-visible {
-  background: rgba(251, 113, 133, 0.75);
+  background: rgba(var(--brand-accent-rgb), 0.75);
   transform: translateY(-50%) scale(1.1);
   opacity: 1;
 }
@@ -544,14 +551,23 @@
   opacity: 0.6;
 }
 
+.gallery-modal__nav-hint-touch {
+  display: none;
+  opacity: 0.6;
+}
+
 /* Hide nav buttons on touch devices (use swipe instead) */
-@media (hover: none) {
+@media (hover: none), (pointer: coarse) {
   .gallery-modal__nav {
     display: none;
   }
-  
+
   .gallery-modal__nav-hint-keys {
     display: none;
+  }
+
+  .gallery-modal__nav-hint-touch {
+    display: inline;
   }
 }
 
@@ -570,7 +586,6 @@
   }
 
   .gallery-modal__image {
-    width: min(90vw, 480px);
-    height: min(75vh, 520px);
+    height: min(calc(94dvh - 6.5rem), 560px);
   }
 }

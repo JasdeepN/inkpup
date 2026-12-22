@@ -2,7 +2,10 @@ import Hero from '../components/Hero';
 import { getHeroImages } from '../lib/hero-gallery';
 import { createPageMetadata } from '../lib/site-metadata';
 
-export const revalidate = 300;
+// Rendered per request: this site has no incremental cache configured
+// (open-next.config.ts uses the dummy cache), so time-based revalidation
+// would leave the build-time hero in place until the next deploy.
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
   const heroImages = await getHeroImages();
