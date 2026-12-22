@@ -4,6 +4,8 @@ import { createInquiryWithBinding } from '@/lib/db/inquiries';
 import type { InquiryType } from '@/lib/schemas/inquiry';
 import { listGalleryImages } from '@/lib/r2-server';
 import type { GalleryCategory } from '@/lib/gallery-types';
+import { checkPhotoUploads, getPhotoBucket, saveInquiryPhotos } from '@/lib/inquiry-photos';
+import { getD1Binding } from '@/lib/db/d1';
 
 /**
  * Find a bookable design's display name from our own gallery.
@@ -81,6 +83,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Reference photos (flash and custom requests). Checked before anything is stored,
+    // so a bad file sends the visitor back to the form with nothing half-saved.
+    const photoCheck = await checkPhotoUploads(formData.getAll('reference_photos'));
+    if (!photoCheck.ok) {
+      const params: Record<string, string> = { error: `photos_${photoCheck.reason}` };
+      if (designId) params.design = designId;
+      if (bookingType === 'custom') params.type = 'custom';
+      return NextResponse.redirect(buildRedirectUrl(request, '/contact', params), 303);
+    }
+    let photosSaved = 0;
+
     // Store inquiry in D1 (non-blocking - continues even if D1 fails)
     const inquiryType: InquiryType = designId ? 'flash' : bookingType === 'custom' ? 'custom' : 'contact';
     const fullMessage = concept ? `${concept}${message ? '\n\n' + message : ''}` : message;
@@ -102,6 +115,15 @@ export async function POST(request: NextRequest) {
       
       if (inquiryResult) {
         console.log('📥 Inquiry stored in D1:', { id: inquiryResult.id, type: inquiryType });
+        if (photoCheck.photos.length > 0) {
+          const db = getD1Binding();
+          const bucket = getPhotoBucket();
+          if (db && bucket) {
+            photosSaved = await saveInquiryPhotos(db, bucket, inquiryResult.id, photoCheck.photos);
+          } else {
+            console.warn('⚠️ Photo storage not available - reference photos not stored');
+          }
+        }
       } else {
         console.warn('⚠️ D1 not available - inquiry not stored (email will still send)');
       }
@@ -142,6 +164,9 @@ export async function POST(request: NextRequest) {
     if (placementSize) textBody += `Placement & Size: ${placementSize}\n`;
     if (budget) textBody += `Budget Range: ${budget}\n`;
     if (message) textBody += `\nMessage:\n${message}`;
+    if (photoCheck.photos.length > 0) {
+      textBody += `\n\nReference photos: ${photosSaved} of ${photoCheck.photos.length} saved. View them on the inquiry in the admin inbox.`;
+    }
     
     // Everything a visitor typed is escaped before it goes into the HTML email
     const esc = (value: string) =>
@@ -159,6 +184,7 @@ export async function POST(request: NextRequest) {
     if (concept) htmlBody += `<p><strong>Concept:</strong></p><p>${escLines(concept)}</p>`;
     if (placementSize) htmlBody += `<p><strong>Placement & Size:</strong> ${esc(placementSize)}</p>`;
     if (budget) htmlBody += `<p><strong>Budget Range:</strong> ${esc(budget)}</p>`;
+    if (photoCheck.photos.length > 0) htmlBody += `<p><strong>Reference photos:</strong> ${photosSaved} of ${photoCheck.photos.length} saved. View them on the inquiry in the admin inbox.</p>`;
     if (message) htmlBody += `<p><strong>${designId ? 'Additional Notes' : bookingType === 'custom' ? 'Reference Ideas' : 'Message'}:</strong></p><p>${escLines(message)}</p>`;
 
     try {

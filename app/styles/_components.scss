@@ -143,3 +143,30 @@
     transform: none;
   }
 }
+/* Policies & FAQ page */
+.policies-page a:not(.btn) {
+  color: var(--brand-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.policies-page__item summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::after {
+    content: '+';
+    color: var(--brand-accent);
+    font-weight: 700;
+  }
+}
+
+.policies-page__item[open] summary::after {
+  content: '\2212';
+}

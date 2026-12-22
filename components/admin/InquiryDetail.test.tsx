@@ -16,6 +16,8 @@ jest.mock('../../lib/admin-actions-inquiries', () => ({
   getInquiryAction: jest.fn(),
   getCustomerForInquiryAction: jest.fn(),
   createCustomerFromInquiryAction: jest.fn(),
+  getInquiryPhotosAction: jest.fn().mockResolvedValue([]),
+  updateInquiryAppointmentAction: jest.fn(),
 }));
 
 // Mock InquiryReplyForm
@@ -316,5 +318,17 @@ describe('InquiryDetail', () => {
     await waitFor(() => {
       expect(mockOnStatusChange).toHaveBeenCalledWith('customer_created');
     });
+  });
+
+  it('shows the client\'s reference photos through the admin-only route', async () => {
+    const actions = jest.requireMock('../../lib/admin-actions-inquiries');
+    actions.getInquiryPhotosAction.mockResolvedValueOnce([
+      { id: 7, content_type: 'image/jpeg', size: 1000 },
+      { id: 8, content_type: 'image/heic', size: 2000 },
+    ]);
+    render(<InquiryDetail inquiry={mockInquiry} />);
+    const img = await screen.findByAltText(/Reference photo 1/);
+    expect(img).toHaveAttribute('src', '/api/admin/inquiry-photo/7');
+    expect(screen.getByText('HEIC photo 2').closest('a')).toHaveAttribute('href', '/api/admin/inquiry-photo/8');
   });
 });

@@ -24,6 +24,7 @@ import {
   type EmailTemplate,
 } from './schemas/inquiry';
 import { Resend } from 'resend';
+import { listInquiryPhotos, deleteInquiryPhotoFiles, getPhotoBucket } from './inquiry-photos';
 
 // ============================================
 // Types
@@ -183,6 +184,20 @@ export async function updateInquiryAppointmentAction(
 }
 
 /**
+ * List the reference photos a client attached. Returns ids only; the images
+ * themselves are served by the admin-only /api/admin/inquiry-photo/<id> route.
+ */
+export async function getInquiryPhotosAction(
+  inquiryId: number
+): Promise<Array<{ id: number; content_type: string; size: number }>> {
+  await assertAdminSession();
+  const db = getD1Binding();
+  if (!db) return [];
+  const photos = await listInquiryPhotos(db, inquiryId);
+  return photos.map(({ id, content_type, size }) => ({ id, content_type, size }));
+}
+
+/**
  * Delete an inquiry
  */
 export async function deleteInquiryAction(id: number): Promise<ActionState> {
@@ -191,6 +206,10 @@ export async function deleteInquiryAction(id: number): Promise<ActionState> {
   if (!db) {
     return { error: 'Database not available' };
   }
+
+  // Remove the client's reference photos from storage along with the inquiry
+  const bucket = getPhotoBucket();
+  if (bucket) await deleteInquiryPhotoFiles(db, bucket, id);
 
   const success = await deleteInquiry(db, id);
   if (!success) {

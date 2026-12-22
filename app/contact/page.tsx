@@ -3,6 +3,13 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { isCalendlyBookingEnabled } from '../../lib/featureFlags';
 import RevealOnScroll from '../../components/animations/RevealOnScroll';
+import ReferencePhotoInput from '../../components/ReferencePhotoInput';
+
+const PHOTO_ERRORS: Record<string, string> = {
+  photos_too_many: 'You can send up to 3 reference photos. Please pick fewer and try again.',
+  photos_too_large: 'One of the photos is too large. Please use photos under 8 MB and try again.',
+  photos_not_image: 'One of the files isn\u2019t a photo I can open. Please use JPG, PNG, WebP or HEIC.',
+};
 
 function ContactFormAlerts() {
   const searchParams = useSearchParams();
@@ -20,7 +27,7 @@ function ContactFormAlerts() {
   if (error) {
     return (
       <div className="admin-alert admin-alert--error p-4 rounded-lg">
-        ✗ Failed to send message. Please try again or DM me on Instagram.
+        ✗ {PHOTO_ERRORS[error] ?? 'Failed to send message. Please try again or DM me on Instagram.'}
       </div>
     );
   }
@@ -104,6 +111,12 @@ function ContactFormContent() {
       <div className="space-y-2">
         <h1 className="text-2xl font-bold">{formTitle}</h1>
         {formDescription && <p className="text-muted">{formDescription}</p>}
+        {(isFlashBooking || isCustomConsultation) && (
+          <p className="text-sm text-muted">
+            Deposits, rescheduling and aftercare are covered in the{' '}
+            <a className="underline" href="/policies">booking policies</a>.
+          </p>
+        )}
       </div>
       
       {isFlashBooking && bookedDesign && (
@@ -121,7 +134,7 @@ function ContactFormContent() {
         <ContactFormAlerts />
       </Suspense>
       
-      <form method="post" action="/api/contact" className="grid gap-3 w-full">
+      <form method="post" action="/api/contact" encType="multipart/form-data" className="grid gap-3 w-full">
         {/* Form Type Selection */}
         <fieldset className="border border-border-glass rounded-lg p-4 space-y-2">
           <legend className="text-sm font-semibold px-2">I want to...</legend>
@@ -263,9 +276,17 @@ function ContactFormContent() {
             rows={isFlashBooking || isCustomConsultation ? 4 : 6} 
             required={!isFlashBooking && !isCustomConsultation}
             className="mt-1 p-2 border rounded bg-surface text-primary" 
-            placeholder={isCustomConsultation ? "Mention any reference images, artists you admire, or specific style notes" : ""}
+            placeholder={isCustomConsultation ? "Artists you admire, style notes, or anything the photos don't show" : ""}
           />
         </label>
+        {(isFlashBooking || isCustomConsultation) && (
+          <ReferencePhotoInput
+            hint={isFlashBooking
+              ? 'A photo of where you want it helps me check the size. Only I can see these.'
+              : undefined}
+          />
+        )}
+
         <button type="submit" data-testid="contact-submit" className="btn btn--primary">
           {isFlashBooking ? "Request Booking" : isCustomConsultation ? "Submit Consultation Request" : "Send"}
         </button>

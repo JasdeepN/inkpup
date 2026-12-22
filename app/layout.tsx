@@ -98,6 +98,9 @@ export default function RootLayout({ children }) {
                   <span className="site-footer__cta-text">Follow @inkpup.tattoos</span>
                 </a>
               </div>
+              <p className="text-sm mt-3">
+                <a className="underline" href="/policies">Booking policies, FAQ &amp; aftercare</a>
+              </p>
               <p className="text-sm text-muted mt-2">
                 Icon (favicon): &quot;Wolf&quot; by{' '}
                 <a className="underline" href="https://www.flaticon.com/authors/freepik">
