@@ -1,0 +1,12 @@
+{
+  "name": "inkpup-e2e-mailbox",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Dev-only test mailbox: stores mail sent to the test address so automated tests can read it",
+  "scripts": {
+    "deploy": "wrangler deploy --env dev"
+  },
+  "dependencies": {
+    "postal-mime": "^2.4.4"
+  }
+}
