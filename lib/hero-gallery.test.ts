@@ -1,246 +1,164 @@
 /**
- * Tests for hero gallery functionality
+ * @jest-environment node
+ *
+ * Tests for the home page hero carousel: which pictures it shows, and in what order.
  */
-import type { HeroGalleryItem } from './hero-gallery';
+type Item = { src: string; alt?: string; caption?: string; key?: string };
 
-// We'll test the exported helper functions by importing the module
-// Note: getHeroGalleryImages uses `cache` and R2, which is harder to test directly
-// So we focus on testing the pure functions: prioritizeActiveHero logic
+const listGalleryImages = jest.fn();
+const getSetting = jest.fn();
+const getD1Binding = jest.fn();
 
-describe('Hero Gallery', () => {
-  // ============================================================================
-  // prioritizeActiveHero LOGIC TESTS
-  // ============================================================================
-  describe('prioritizeActiveHero logic', () => {
-    // Helper function that mirrors the implementation logic
-    function prioritizeActiveHero(
-      items: HeroGalleryItem[],
-      activeHeroId: string | null
-    ): HeroGalleryItem[] {
-      if (!activeHeroId || items.length === 0) {
-        return items;
-      }
+jest.mock('./r2-server', () => ({
+  listGalleryImages: (...args: unknown[]) => listGalleryImages(...args),
+}));
+jest.mock('./db/d1', () => ({
+  getD1Binding: () => getD1Binding(),
+  getSetting: (...args: unknown[]) => getSetting(...args),
+}));
 
-      const activeIndex = items.findIndex((item) => {
-        if (item.key === activeHeroId) return true;
-        if (item.key?.endsWith(`/${activeHeroId}`)) return true;
-        if (item.key?.includes(activeHeroId)) return true;
-        return false;
-      });
+function gallery(byCategory: Record<string, Item[]>) {
+  listGalleryImages.mockImplementation((category: string) => ({
+    asPromise: async () => ({ items: byCategory[category] ?? [], isFallback: false }),
+  }));
+}
 
-      if (activeIndex <= 0) {
-        return items;
-      }
+function settings(values: Record<string, string | null>) {
+  getD1Binding.mockReturnValue({});
+  getSetting.mockImplementation(async (_db: unknown, key: string) => values[key] ?? null);
+}
 
-      const reordered = [...items];
-      const [activeItem] = reordered.splice(activeIndex, 1);
-      reordered.unshift(activeItem);
-      return reordered;
-    }
+async function heroImages() {
+  let mod: typeof import('./hero-gallery') | undefined;
+  jest.isolateModules(() => {
+    mod = require('./hero-gallery');
+  });
+  return mod!.getHeroImages();
+}
 
-    it('should return items unchanged if no activeHeroId', () => {
-      const items: HeroGalleryItem[] = [
-        { src: '/img1.jpg', alt: 'Image 1', key: 'hero/img1.jpg' },
-        { src: '/img2.jpg', alt: 'Image 2', key: 'hero/img2.jpg' },
-      ];
+const hero = (name: string, extra: Partial<Item> = {}): Item => ({
+  src: `https://r2.example/hero/${name}.webp`,
+  key: `hero/${name}.webp`,
+  alt: `${name} tattoo`,
+  ...extra,
+});
 
-      const result = prioritizeActiveHero(items, null);
-      expect(result).toEqual(items);
-    });
+beforeEach(() => {
+  listGalleryImages.mockReset();
+  getSetting.mockReset();
+  getD1Binding.mockReset();
+  delete process.env.HERO_GALLERY_PREFIX;
+  delete process.env.HERO_GALLERY_CATEGORY;
+});
 
-    it('should return items unchanged if empty array', () => {
-      const result = prioritizeActiveHero([], 'some-id');
-      expect(result).toEqual([]);
-    });
+describe('getHeroImages', () => {
+  it('shows every hero picture when no selection is saved', async () => {
+    gallery({ hero: [hero('a'), hero('b'), hero('c')] });
+    settings({});
 
-    it('should move matching item to front by exact key', () => {
-      const items: HeroGalleryItem[] = [
-        { src: '/img1.jpg', alt: 'Image 1', key: 'hero/img1.jpg' },
-        { src: '/img2.jpg', alt: 'Image 2', key: 'hero/img2.jpg' },
-        { src: '/img3.jpg', alt: 'Image 3', key: 'hero/img3.jpg' },
-      ];
+    const items = await heroImages();
 
-      const result = prioritizeActiveHero(items, 'hero/img3.jpg');
-      
-      expect(result[0].key).toBe('hero/img3.jpg');
-      expect(result).toHaveLength(3);
-    });
-
-    it('should match by filename suffix', () => {
-      const items: HeroGalleryItem[] = [
-        { src: '/img1.jpg', alt: 'Image 1', key: 'hero/img1.jpg' },
-        { src: '/img2.jpg', alt: 'Image 2', key: 'hero/img2.jpg' },
-      ];
-
-      const result = prioritizeActiveHero(items, 'img2.jpg');
-      
-      expect(result[0].key).toBe('hero/img2.jpg');
-    });
-
-    it('should match by partial key (includes)', () => {
-      const items: HeroGalleryItem[] = [
-        { src: '/img1.jpg', alt: 'Image 1', key: 'hero/featured/img1.jpg' },
-        { src: '/img2.jpg', alt: 'Image 2', key: 'hero/featured/img2.jpg' },
-      ];
-
-      const result = prioritizeActiveHero(items, 'img2');
-      
-      expect(result[0].key).toBe('hero/featured/img2.jpg');
-    });
-
-    it('should not change order if already first', () => {
-      const items: HeroGalleryItem[] = [
-        { src: '/img1.jpg', alt: 'Image 1', key: 'hero/img1.jpg' },
-        { src: '/img2.jpg', alt: 'Image 2', key: 'hero/img2.jpg' },
-      ];
-
-      const result = prioritizeActiveHero(items, 'hero/img1.jpg');
-      
-      expect(result[0].key).toBe('hero/img1.jpg');
-      expect(result).toEqual(items);
-    });
-
-    it('should not change order if not found', () => {
-      const items: HeroGalleryItem[] = [
-        { src: '/img1.jpg', alt: 'Image 1', key: 'hero/img1.jpg' },
-        { src: '/img2.jpg', alt: 'Image 2', key: 'hero/img2.jpg' },
-      ];
-
-      const result = prioritizeActiveHero(items, 'nonexistent.jpg');
-      
-      expect(result).toEqual(items);
-    });
-
-    it('should preserve other items order', () => {
-      const items: HeroGalleryItem[] = [
-        { src: '/img1.jpg', alt: 'Image 1', key: 'hero/img1.jpg' },
-        { src: '/img2.jpg', alt: 'Image 2', key: 'hero/img2.jpg' },
-        { src: '/img3.jpg', alt: 'Image 3', key: 'hero/img3.jpg' },
-        { src: '/img4.jpg', alt: 'Image 4', key: 'hero/img4.jpg' },
-      ];
-
-      const result = prioritizeActiveHero(items, 'hero/img3.jpg');
-      
-      expect(result[0].key).toBe('hero/img3.jpg');
-      expect(result[1].key).toBe('hero/img1.jpg');
-      expect(result[2].key).toBe('hero/img2.jpg');
-      expect(result[3].key).toBe('hero/img4.jpg');
-    });
-
-    it('should handle items without key', () => {
-      const items: HeroGalleryItem[] = [
-        { src: '/img1.jpg', alt: 'Image 1' },
-        { src: '/img2.jpg', alt: 'Image 2', key: 'hero/img2.jpg' },
-      ];
-
-      const result = prioritizeActiveHero(items, 'hero/img2.jpg');
-      
-      expect(result[0].key).toBe('hero/img2.jpg');
-    });
+    expect(items.map((i) => i.key)).toEqual(['hero/a.webp', 'hero/b.webp', 'hero/c.webp']);
   });
 
-  // ============================================================================
-  // resolveHeroCategory LOGIC TESTS  
-  // ============================================================================
-  describe('resolveHeroCategory logic', () => {
-    const originalEnv = process.env;
+  it('moves the active hero picture to the front', async () => {
+    gallery({ hero: [hero('a'), hero('b'), hero('c')] });
+    settings({ active_hero_id: 'c.webp' });
 
-    beforeEach(() => {
-      jest.resetModules();
-      process.env = { ...originalEnv };
-    });
+    const items = await heroImages();
 
-    afterAll(() => {
-      process.env = originalEnv;
-    });
-
-    function resolveHeroCategory(): string {
-      const raw = process.env.HERO_GALLERY_CATEGORY ?? process.env.NEXT_PUBLIC_HERO_GALLERY_CATEGORY;
-      if (typeof raw === 'string') {
-        const normalized = raw.trim().toLowerCase();
-        if (normalized) {
-          return normalized;
-        }
-      }
-      return 'hero';
-    }
-
-    it('should return default category "hero" when no env var set', () => {
-      delete process.env.HERO_GALLERY_CATEGORY;
-      delete process.env.NEXT_PUBLIC_HERO_GALLERY_CATEGORY;
-      
-      expect(resolveHeroCategory()).toBe('hero');
-    });
-
-    it('should use HERO_GALLERY_CATEGORY if set', () => {
-      process.env.HERO_GALLERY_CATEGORY = 'featured';
-      
-      expect(resolveHeroCategory()).toBe('featured');
-    });
-
-    it('should use NEXT_PUBLIC_HERO_GALLERY_CATEGORY as fallback', () => {
-      delete process.env.HERO_GALLERY_CATEGORY;
-      process.env.NEXT_PUBLIC_HERO_GALLERY_CATEGORY = 'showcase';
-      
-      expect(resolveHeroCategory()).toBe('showcase');
-    });
-
-    it('should normalize to lowercase', () => {
-      process.env.HERO_GALLERY_CATEGORY = 'HERO';
-      
-      expect(resolveHeroCategory()).toBe('hero');
-    });
-
-    it('should trim whitespace', () => {
-      process.env.HERO_GALLERY_CATEGORY = '  hero  ';
-      
-      expect(resolveHeroCategory()).toBe('hero');
-    });
-
-    it('should fallback to default for empty string', () => {
-      process.env.HERO_GALLERY_CATEGORY = '';
-      
-      expect(resolveHeroCategory()).toBe('hero');
-    });
+    expect(items.map((i) => i.key)).toEqual(['hero/c.webp', 'hero/a.webp', 'hero/b.webp']);
   });
 
-  // ============================================================================
-  // resolveHeroPrefix LOGIC TESTS
-  // ============================================================================
-  describe('resolveHeroPrefix logic', () => {
-    const originalEnv = process.env;
+  it('shows only the saved carousel selection, in the saved order', async () => {
+    gallery({ hero: [hero('a'), hero('b'), hero('c')] });
+    settings({ hero_carousel_ids: JSON.stringify(['hero/c.webp', 'hero/a.webp']) });
 
-    beforeEach(() => {
-      jest.resetModules();
-      process.env = { ...originalEnv };
+    const items = await heroImages();
+
+    expect(items.map((i) => i.key)).toEqual(['hero/c.webp', 'hero/a.webp']);
+  });
+
+  it('can include work from other gallery sections in the carousel', async () => {
+    gallery({
+      hero: [hero('a')],
+      flash: [{ src: 'https://r2.example/flash/tiger.webp', key: 'flash/tiger.webp', alt: 'Tiger' }],
     });
+    settings({ hero_carousel_ids: JSON.stringify(['flash/tiger.webp', 'hero/a.webp']) });
 
-    afterAll(() => {
-      process.env = originalEnv;
-    });
+    const items = await heroImages();
 
-    function resolveHeroPrefix(): string {
-      return (process.env.HERO_GALLERY_PREFIX ?? process.env.NEXT_PUBLIC_HERO_GALLERY_PREFIX ?? '') as string;
-    }
+    expect(items.map((i) => i.key)).toEqual(['flash/tiger.webp', 'hero/a.webp']);
+    expect(listGalleryImages).toHaveBeenCalledWith('flash', { fallback: true });
+    expect(listGalleryImages).not.toHaveBeenCalledWith('healed', expect.anything());
+  });
 
-    it('should return empty string when no env var set', () => {
-      delete process.env.HERO_GALLERY_PREFIX;
-      delete process.env.NEXT_PUBLIC_HERO_GALLERY_PREFIX;
-      
-      expect(resolveHeroPrefix()).toBe('');
-    });
+  it('falls back to every hero picture when the saved selection was deleted', async () => {
+    gallery({ hero: [hero('a'), hero('b')] });
+    settings({ hero_carousel_ids: JSON.stringify(['hero/gone.webp']) });
 
-    it('should use HERO_GALLERY_PREFIX if set', () => {
-      process.env.HERO_GALLERY_PREFIX = 'hero/';
-      
-      expect(resolveHeroPrefix()).toBe('hero/');
-    });
+    const items = await heroImages();
 
-    it('should use NEXT_PUBLIC_HERO_GALLERY_PREFIX as fallback', () => {
-      delete process.env.HERO_GALLERY_PREFIX;
-      process.env.NEXT_PUBLIC_HERO_GALLERY_PREFIX = 'images/hero/';
-      
-      expect(resolveHeroPrefix()).toBe('images/hero/');
-    });
+    expect(items.map((i) => i.key)).toEqual(['hero/a.webp', 'hero/b.webp']);
+  });
+
+  it('ignores a saved selection that is not a list', async () => {
+    gallery({ hero: [hero('a'), hero('b')] });
+    settings({ hero_carousel_ids: '{"oops":true}', active_hero_id: 'b.webp' });
+
+    const items = await heroImages();
+
+    expect(items.map((i) => i.key)).toEqual(['hero/b.webp', 'hero/a.webp']);
+  });
+
+  it('only uses pictures under the configured folder', async () => {
+    process.env.HERO_GALLERY_PREFIX = 'home';
+    gallery({ hero: [hero('a'), { ...hero('b'), key: 'hero/home/b.webp' }] });
+    settings({});
+
+    const items = await heroImages();
+
+    expect(items.map((i) => i.key)).toEqual(['hero/home/b.webp']);
+  });
+
+  it('replaces file-name captions and alt text with readable text', async () => {
+    gallery({ hero: [hero('a', { alt: 'IMG_2041.jpg', caption: 'IMG_2041.jpg' })] });
+    settings({});
+
+    const [item] = await heroImages();
+
+    expect(item.alt).toBe('Tattoo artwork by InkPup Tattoos');
+    expect(item.caption).toBeUndefined();
+  });
+
+  it('shows the placeholder when there are no hero pictures', async () => {
+    gallery({ hero: [] });
+    settings({});
+
+    const items = await heroImages();
+
+    expect(items).toEqual([expect.objectContaining({ key: 'hero-broken', src: '/hero-broken.svg' })]);
+  });
+
+  it('shows the placeholder when the gallery cannot be read', async () => {
+    listGalleryImages.mockImplementation(() => ({
+      asPromise: async () => {
+        throw new Error('R2 down');
+      },
+    }));
+    settings({});
+
+    const items = await heroImages();
+
+    expect(items).toEqual([expect.objectContaining({ key: 'hero-broken' })]);
+  });
+
+  it('still shows every hero picture when the settings database is unavailable', async () => {
+    gallery({ hero: [hero('a'), hero('b')] });
+    getD1Binding.mockReturnValue(null);
+
+    const items = await heroImages();
+
+    expect(items.map((i) => i.key)).toEqual(['hero/a.webp', 'hero/b.webp']);
   });
 });
