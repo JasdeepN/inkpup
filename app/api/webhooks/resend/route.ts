@@ -142,9 +142,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true, error: 'Database unavailable' });
     }
 
-    // Find matching inquiry by sender email
+    // Find the sender's newest inquiry: a returning client's reply belongs on the current one
     const inquiry = await db
-      .prepare('SELECT id, status FROM inquiries WHERE LOWER(email) = ?')
+      .prepare('SELECT id, status FROM inquiries WHERE LOWER(email) = ? ORDER BY created_at DESC, id DESC LIMIT 1')
       .bind(senderEmail)
       .first<{ id: number; status: string }>();
 
