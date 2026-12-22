@@ -1,8 +1,4 @@
 import PostalMime from 'postal-mime';
-import { EmailMessage } from 'cloudflare:email';
-
-/** A message whose subject contains this gets an automatic reply, to test inbound replies end to end. */
-const AUTO_REPLY_MARKER = '[e2e-reply]';
 
 interface Env {
   MAIL: KVNamespace;
@@ -51,29 +47,6 @@ export default {
       metadata: { to, subject: stored.subject.slice(0, 200), receivedAt: stored.receivedAt },
     });
     console.log(JSON.stringify({ event: 'stored', to, subjectLength: stored.subject.length }));
-
-    if (stored.subject.toLowerCase().includes(AUTO_REPLY_MARKER) && parsed.messageId) {
-      const raw = [
-        `From: InkPup Test Client <${env.MAILBOX_ADDRESS}>`,
-        `To: ${message.from}`,
-        `Subject: Re: ${stored.subject.replace(/[\r\n]+/g, ' ')}`,
-        `Message-ID: <${crypto.randomUUID()}@${domain}>`,
-        `In-Reply-To: ${parsed.messageId}`,
-        `References: ${parsed.messageId}`,
-        `Date: ${new Date().toUTCString()}`,
-        'MIME-Version: 1.0',
-        'Content-Type: text/plain; charset=utf-8',
-        '',
-        'This is an automatic reply from the inkpup dev test mailbox.',
-        'If you can read this sentence in the admin inbox, customer replies are coming through with their text.',
-      ].join('\r\n');
-      try {
-        await message.reply(new EmailMessage(env.MAILBOX_ADDRESS, message.from, raw));
-        console.log(JSON.stringify({ event: 'auto_replied' }));
-      } catch (error) {
-        console.log(JSON.stringify({ event: 'auto_reply_failed', error: String(error) }));
-      }
-    }
   },
 };
 
