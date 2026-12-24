@@ -26,6 +26,24 @@ describe('PricingEstimator UI', () => {
     const expected = formatRange(estimatePriceRange('micro', 'realism_portrait', 'full_color'));
     expect(estimateEl.textContent).toBe(expected);
   });
+  it('lets the visitor switch colour type after picking a style that suggests one', async () => {
+    render(<PricingEstimator />);
+    await userEvent.selectOptions(screen.getByLabelText(/Size Category/i), 'micro');
+    await userEvent.selectOptions(screen.getByLabelText(/Style/i), 'traditional');
+
+    // Traditional suggests colour, but the visitor can still choose monochrome
+    expect(screen.getByLabelText(/^Color$/i)).toBeChecked();
+    await userEvent.click(screen.getByLabelText(/Monochrome/i));
+
+    expect(screen.getByLabelText(/Monochrome/i)).toBeChecked();
+    expect(screen.getByTestId('pricing-estimate').textContent).toBe(
+      formatRange(estimatePriceRange('micro', 'traditional', 'monochrome_black_grey'))
+    );
+
+    // and back to colour
+    await userEvent.click(screen.getByLabelText(/^Color$/i));
+    expect(screen.getByLabelText(/^Color$/i)).toBeChecked();
+  });
 });
 
 describe('PricingEstimator with initialData prop', () => {

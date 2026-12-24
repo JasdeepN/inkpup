@@ -4,6 +4,16 @@ import { useState, useEffect } from 'react';
 import { pricing as defaultPricing, estimatePriceRange, formatRange, type PricingDataShape } from '@/lib/pricing';
 import { startViewTransition, supportsViewTransitions } from '@/lib/animations/viewTransitions';
 
+const STYLES_USUALLY_IN_COLOR = new Set([
+  'watercolor',
+  'traditional',
+  'neo_traditional',
+  'new_school',
+  'realism_portrait',
+  'japanese',
+  'illustrative',
+]);
+
 interface PricingEstimatorProps {
   initialData?: PricingDataShape;
 }
@@ -32,13 +42,6 @@ export default function PricingEstimator({ initialData }: PricingEstimatorProps)
     }
   }, [colorType, colorProfileId, pricing.colorProfiles]);
 
-  // If the user picks a style that commonly defaults to Color or Monochrome, auto-select a reasonable colorType
-  useEffect(() => {
-    if (!styleId) return;
-    const prefersColor = new Set(['watercolor', 'traditional', 'neo_traditional', 'new_school', 'realism_portrait', 'japanese', 'illustrative']);
-    const defaultType = prefersColor.has(styleId) ? 'color' : 'monochrome';
-    if (defaultType !== colorType) setColorType(defaultType as 'monochrome' | 'color');
-  }, [styleId, colorType]);
 
   return (
     <div className="glass-panel glass-panel--interactive p-6 space-y-6">
@@ -81,7 +84,12 @@ export default function PricingEstimator({ initialData }: PricingEstimatorProps)
             value={styleId}
             onChange={(e) => {
               const val = e.target.value;
-              void startViewTransition(() => setStyleId(val));
+              void startViewTransition(() => {
+                setStyleId(val);
+                // Suggest the colour type the style usually uses. This runs only when the style
+                // changes, so the visitor can still pick the other colour type afterwards.
+                if (val) setColorType(STYLES_USUALLY_IN_COLOR.has(val) ? 'color' : 'monochrome');
+              });
             }}
             className="mt-1 p-2 border rounded bg-surface text-primary"
             aria-describedby="style-help"
