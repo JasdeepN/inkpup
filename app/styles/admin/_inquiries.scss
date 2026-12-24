@@ -842,3 +842,34 @@ html.dark .inquiry-reply-form__textarea,
   font-size: 0.9rem;
   margin: 0 0 0.5rem;
 }
+
+/* Client reference photos on the inquiry page */
+.inquiry-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+
+.inquiry-photos__item {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: var(--admin-radius-md);
+  overflow: hidden;
+  border: 1px solid var(--admin-border-muted);
+  background: var(--admin-surface-muted);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.inquiry-photos__file {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 0.85rem;
+  color: var(--muted);
+}

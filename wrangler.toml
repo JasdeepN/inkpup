@@ -38,6 +38,11 @@ id = "5dbe0ac9a630423ca4edc74280088fb3"
 binding = "R2_BUCKET"
 bucket_name = "dev-bucket"
 
+# Private bucket for clients' reference photos (no public access; served only to the signed-in admin)
+[[env.dev.r2_buckets]]
+binding = "INQUIRY_PHOTOS"
+bucket_name = "inkpup-inquiry-photos-dev"
+
 [env.dev.vars]
 # Cloudflare
 CF_ACCOUNT_ID = "${CF_ACCOUNT_ID}"
@@ -55,7 +60,8 @@ ADMIN_PORTAL_HOSTS = "${ADMIN_PORTAL_HOSTS}"
 ADMIN_PORTAL_PASSWORD = "${ADMIN_PORTAL_PASSWORD}"
 ADMIN_SESSION_SECRET = "${ADMIN_SESSION_SECRET}"
 # Email
-CONTACT_EMAIL = "${CONTACT_EMAIL}"
+# Dev sends booking notifications to the test mailbox (workers/e2e-mailbox), not a real inbox
+CONTACT_EMAIL = "inkpup-e2e@notify.inkpup.ca"
 RESEND_API_KEY = "${RESEND_API_KEY}"
 RESEND_WEBHOOK_SECRET = "${RESEND_WEBHOOK_SECRET}"
 
@@ -82,6 +88,11 @@ id = "4ef6330025cc495dbdc098db32c3e6f4"
 [[env.production.r2_buckets]]
 binding = "R2_BUCKET"
 bucket_name = "${R2_BUCKET}"
+
+# Private bucket for clients' reference photos (no public access; served only to the signed-in admin)
+[[env.production.r2_buckets]]
+binding = "INQUIRY_PHOTOS"
+bucket_name = "inkpup-inquiry-photos"
 
 [env.production.vars]
 # Cloudflare

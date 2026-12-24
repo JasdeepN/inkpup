@@ -3,7 +3,6 @@ export * from './r2server/storage';
 export * from './r2server/credentials';
 export * from './r2server/utils';
 export * from './r2server/probe';
-export * from './r2server/sniff';
 export * from './r2server/queue';
 
 import * as credentialsModule from './r2server/credentials';

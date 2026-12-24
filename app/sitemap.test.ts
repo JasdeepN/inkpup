@@ -13,6 +13,7 @@ describe('sitemap', () => {
       `${base}/pricing`,
       `${base}/about`,
       `${base}/contact`,
+      `${base}/policies`,
     ]);
   });
 

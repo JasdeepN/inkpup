@@ -210,11 +210,6 @@ describe('r2-server fallback behaviour', () => {
         probeR2BindingSync: jest.fn(),
       }));
 
-      jest.doMock('./r2server/sniff', () => ({
-        __esModule: true,
-        sniffContentType: jest.fn(),
-      }));
-
       const mod = await import(modulePath);
       expect(typeof mod.listGalleryImages).toBe('function');
 
@@ -274,11 +269,6 @@ describe('r2-server fallback behaviour', () => {
         probeR2BindingSync: jest.fn(),
       }));
 
-      jest.doMock('./r2server/sniff', () => ({
-        __esModule: true,
-        sniffContentType: jest.fn(),
-      }));
-
       const mod = await import(modulePath);
       expect(typeof mod.listGalleryImages).toBe('function');
 
@@ -335,11 +325,6 @@ describe('r2-server fallback behaviour', () => {
         getR2Binding: jest.fn(),
         probeR2Binding: jest.fn(),
         probeR2BindingSync: jest.fn(),
-      }));
-
-      jest.doMock('./r2server/sniff', () => ({
-        __esModule: true,
-        sniffContentType: jest.fn(),
       }));
 
       await import(modulePath);
@@ -436,11 +421,6 @@ describe('r2-server fallback behaviour', () => {
         getR2Binding: jest.fn(),
         probeR2Binding: jest.fn(),
         probeR2BindingSync: jest.fn(),
-      }));
-
-      jest.doMock('./r2server/sniff', () => ({
-        __esModule: true,
-        sniffContentType: jest.fn(),
       }));
 
       const mod = await import(modulePath);

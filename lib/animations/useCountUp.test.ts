@@ -67,32 +67,6 @@ describe('useCountUp', () => {
     expect(result.current.displayValue).toBe('123.46');
   });
 
-  test.skip('animates from start to end value', async () => {
-    // Note: Animation timing tests are flaky in Jest due to setTimeout mocking
-    // This functionality is tested via integration tests in CounterStat component
-    const { result } = renderHook(() =>
-      useCountUp({
-        end: 100,
-        start: 0,
-        duration: 100,
-        startImmediately: true,
-      })
-    );
-
-    // Initial state - animation not started yet or just starting
-    const initialValue = result.current.currentValue;
-    expect(initialValue).toBe(0);
-    
-    // Wait for animation to complete
-    await act(async () => {
-      await waitFor(() => {
-        expect(result.current.currentValue).toBe(100);
-      }, { timeout: 300 });
-    });
-    
-    expect(result.current.isAnimating).toBe(false);
-  });
-
   test('uses default duration when not specified', () => {
     const { result } = renderHook(() =>
       useCountUp({ end: 100, startImmediately: true })

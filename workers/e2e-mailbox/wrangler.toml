@@ -1,0 +1,18 @@
+# Dev-only test mailbox for inkpup.
+# Cloudflare Email Routing sends mail for the test address to this Worker,
+# which keeps each message in KV for 7 days so tests (and Claude) can read it
+# without anything reaching a real inbox. It has no public URL.
+name = "inkpup-e2e-mailbox"
+main = "./src/index.ts"
+compatibility_date = "2025-10-07"
+workers_dev = false
+
+[env.dev]
+name = "inkpup-e2e-mailbox-dev"
+
+[env.dev.vars]
+MAILBOX_ADDRESS = "inkpup-e2e@notify.inkpup.ca"
+
+[[env.dev.kv_namespaces]]
+binding = "MAIL"
+id = "ac15e59b27a14aafa3eb294dd20059a1"

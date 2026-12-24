@@ -13,9 +13,6 @@ test.describe('Keyboard navigation', () => {
     await skip.focus();
     await page.keyboard.press('Enter');
 
-    // Assert URL hash changed or content is present
-    await page.waitForTimeout(200);
-    const hash = await page.evaluate(() => location.hash);
-    expect(hash === '#content' || hash === '').toBeTruthy();
+    await expect(page).toHaveURL(/#content$/);
   });
 });

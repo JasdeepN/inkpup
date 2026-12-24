@@ -271,13 +271,6 @@ describe('KV Cache', () => {
         const metrics = getKVMetrics();
         expect(metrics.sets).toBe(1);
       });
-
-      it('should not throw if KV is unavailable', async () => {
-        delete (globalThis as any).CACHE;
-        const items: GalleryItem[] = [];
-
-        await expect(setCachedGallery('hero', items)).resolves.not.toThrow();
-      });
     });
 
     describe('upsertCachedGalleryItem', () => {

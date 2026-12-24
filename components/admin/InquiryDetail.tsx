@@ -14,6 +14,7 @@ import {
   getCustomerForInquiryAction,
   saveUnifiedNotesAction,
   updateInquiryAppointmentAction,
+  getInquiryPhotosAction,
 } from '@/lib/admin-actions-inquiries';
 import { useInquiryWebSocket } from '@/lib/hooks/useInquiryWebSocket';
 import InquiryReplyForm from './InquiryReplyForm';
@@ -40,6 +41,7 @@ export default function InquiryDetail({
   const [templates, setTemplates] = useState<EmailTemplate[]>([]);
   const [emails, setEmails] = useState<InquiryEmail[]>([]);
   const [emailsLoaded, setEmailsLoaded] = useState(false);
+  const [photos, setPhotos] = useState<Array<{ id: number; content_type: string; size: number }>>([]);
   const [appointment, setAppointment] = useState(inquiry.appointment_at || '');
   const [savedAppointment, setSavedAppointment] = useState(inquiry.appointment_at || '');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -67,12 +69,17 @@ export default function InquiryDetail({
   // Load templates, emails, and customer on mount (NO auto-mark-read)
   useEffect(() => {
     const loadData = async () => {
-      const [templatesData, inquiryData, customerData] = await Promise.all([
+      const [templatesData, inquiryData, customerData, photoData] = await Promise.all([
         getTemplatesForReplyAction(),
         getInquiryAction(inquiry.id),
         getCustomerForInquiryAction(inquiry.id),
+        // Photos are optional: a failure here must not stop the page from loading
+        Promise.resolve()
+          .then(() => getInquiryPhotosAction(inquiry.id))
+          .catch(() => []),
       ]);
       setTemplates(templatesData);
+      setPhotos(Array.isArray(photoData) ? photoData : []);
       setEmailsLoaded(true);
       if (inquiryData.inquiry) {
         setEmails(inquiryData.inquiry.emails || []);
@@ -224,6 +231,36 @@ export default function InquiryDetail({
           {inquiry.message || <span className="text-muted">No message provided</span>}
         </div>
       </div>
+
+      {/* Reference photos the client attached (private; served to the admin only) */}
+      {photos.length > 0 && (
+        <div className="inquiry-detail__section">
+          <h4 className="inquiry-detail__label">Reference Photos</h4>
+          <div className="inquiry-photos">
+            {photos.map((photo, index) => (
+              <a
+                key={photo.id}
+                href={`/api/admin/inquiry-photo/${photo.id}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inquiry-photos__item"
+                title="Open full size"
+              >
+                {photo.content_type === 'image/heic' ? (
+                  <span className="inquiry-photos__file">HEIC photo {index + 1}</span>
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={`/api/admin/inquiry-photo/${photo.id}`}
+                    alt={`Reference photo ${index + 1} from ${inquiry.name}`}
+                    loading="lazy"
+                  />
+                )}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Details Grid */}
       <div className="inquiry-detail__grid">
