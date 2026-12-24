@@ -5,12 +5,12 @@ export async function generateMetadata() {
   return createPageMetadata({
     title: 'Booking Policies & FAQ — InkPup Tattoos',
     description:
-      'How booking works at InkPup Tattoos: inquiries, deposits, rescheduling, touch-ups, age and ID, and aftercare.',
+      'How booking works at InkPup Tattoos: inquiries, deposits, cancellations, touch-ups, age and ID, and aftercare.',
   });
 }
 
-// DRAFT: wording comes from the studio's own email templates. The owner should confirm
-// the deposit amount, the cancellation window and the touch-up period before go-live.
+// Wording matches the studio's email templates. Deposits are non-refundable (owner's decision,
+// 2026-12-24). The touch-up period still needs the owner's confirmation before go-live.
 const FAQ: Array<{ q: string; a: React.ReactNode }> = [
   {
     q: 'How do I book?',
@@ -34,11 +34,11 @@ const FAQ: Array<{ q: string; a: React.ReactNode }> = [
   },
   {
     q: 'Do I need a deposit?',
-    a: 'Yes. A deposit holds your appointment, and it comes off the final price of your tattoo. I\u2019ll send the amount and how to pay once we\u2019ve agreed on the design and time.',
+    a: 'Yes. A deposit holds your appointment, and it comes off the final price of your tattoo. Deposits are non-refundable. I\u2019ll send the amount and how to pay once we\u2019ve agreed on the design and time.',
   },
   {
-    q: 'What if I need to reschedule or cancel?',
-    a: 'With at least 48 hours\u2019 notice, your deposit moves to your new date. With less than 48 hours\u2019 notice, or if you don\u2019t show up, the deposit is kept.',
+    q: 'What if I need to cancel?',
+    a: 'Your deposit isn\u2019t refunded if you cancel or don\u2019t show up.',
   },
   {
     q: 'Are touch-ups included?',
