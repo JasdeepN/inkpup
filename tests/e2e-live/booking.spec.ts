@@ -4,6 +4,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { ADMIN, CLIENT_MAILBOX, RUN_ID, SHOP_MAILBOX } from './helpers/env';
 import { waitForMail } from './helpers/mailbox';
 import { openInquiry, signInToAdmin } from './helpers/admin';
+import { describeInboundPath } from './helpers/resend';
 
 /**
  * A whole booking on the dev site, with real email:
@@ -96,23 +97,29 @@ test('a client emailing back shows up in the admin inbox', async ({ page, reques
   expect(notice.text).toContain('Placement & Size: Inner wrist, about 2 inches');
 
   const replyText = `Thursday works for me. Run ${RUN_ID}.`;
+  const replySubject = `Re: consultation ${RUN_ID}`;
   const sent = await request.post('https://api.resend.com/emails', {
     headers: { Authorization: `Bearer ${apiKey}` },
-    data: { from: client.email, to: ['contact@mail.inkpup.ca'], subject: `Re: consultation ${RUN_ID}`, text: replyText },
+    data: { from: client.email, to: ['contact@mail.inkpup.ca'], subject: replySubject, text: replyText },
   });
   expect(sent.ok(), await sent.text()).toBeTruthy();
 
   await signInToAdmin(page);
   await openInquiry(page, client.name);
-  await expect
-    .poll(
-      async () => {
-        await page.reload();
-        return page.locator('.inquiry-email--inbound', { hasText: replyText }).count();
-      },
-      { timeout: 120_000, intervals: [5_000], message: "The client's reply never reached the admin inbox" }
-    )
-    .toBeGreaterThan(0);
+  const arrived = async () => {
+    const deadline = Date.now() + 120_000;
+    while (Date.now() < deadline) {
+      await page.reload();
+      if (await page.locator('.inquiry-email--inbound', { hasText: replyText }).count()) return true;
+      await page.waitForTimeout(5_000);
+    }
+    return false;
+  };
+  if (!(await arrived())) {
+    throw new Error(
+      `The client's reply never reached the admin inbox.\n${await describeInboundPath(request, apiKey!, replySubject)}`
+    );
+  }
 });
 
 test.afterAll(async ({ browser }) => {
