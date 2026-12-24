@@ -113,6 +113,8 @@ export default function PricingEstimator({ initialData }: PricingEstimatorProps)
 
         <div className="flex flex-col text-sm">
           <span className="font-medium mb-1">Color Type</span>
+          {/* The radios update state straight away: deferring it to a view transition let React
+              put the old choice back first, so the click didn't stick right away. */}
           <div className="mt-1 flex gap-3 items-center" role="radiogroup" aria-label="Color type">
             <label className="inline-flex items-center gap-2">
               <input
@@ -120,7 +122,7 @@ export default function PricingEstimator({ initialData }: PricingEstimatorProps)
                 name="color-type"
                 value="monochrome"
                 checked={colorType === 'monochrome'}
-                onChange={() => void startViewTransition(() => setColorType('monochrome'))}
+                onChange={() => setColorType('monochrome')}
                 className="accent-accent"
               />
               <span>Monochrome</span>
@@ -131,7 +133,7 @@ export default function PricingEstimator({ initialData }: PricingEstimatorProps)
                 name="color-type"
                 value="color"
                 checked={colorType === 'color'}
-                onChange={() => void startViewTransition(() => setColorType('color'))}
+                onChange={() => setColorType('color')}
                 className="accent-accent"
               />
               <span>Color</span>

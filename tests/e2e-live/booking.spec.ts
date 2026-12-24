@@ -19,7 +19,10 @@ let designName = '';
 
 async function submitBooking(page: Page) {
   await page.getByTestId('contact-submit').click();
-  await expect(page.getByText('Message sent successfully')).toBeVisible({ timeout: 30_000 });
+  // The form posts and the site redirects back to /contact with ?success or ?error
+  await page.waitForURL(/[?&](success|error)=/, { timeout: 30_000 });
+  expect(new URL(page.url()).searchParams.get('success'), `Booking was refused: ${page.url()}`).toBe('true');
+  await expect(page.getByText('Message sent successfully')).toBeVisible();
 }
 
 test('a visitor books a flash design with a reference photo, and the shop is emailed', async ({ page }) => {
@@ -35,14 +38,16 @@ test('a visitor books a flash design with a reference photo, and the shop is ema
 
   await page.getByTestId('contact-name').fill(flashClient.name);
   await page.getByTestId('contact-email').fill(flashClient.email);
-  await page.getByTestId('contact-message').fill(`Left forearm, palm size. Run ${RUN_ID}.`);
+  await page.getByTestId('contact-placement').fill('Left forearm');
+  await page.getByTestId('contact-message').fill(`Palm size please. Run ${RUN_ID}.`);
   await page.getByTestId('contact-reference-photos').setInputFiles(PHOTO);
   await submitBooking(page);
 
   const mail = await waitForMail({ to: SHOP_MAILBOX, subjectIncludes: flashClient.name });
   expect(mail.subject).toContain(`Flash Booking Request - ${designName}`);
   expect(mail.text).toContain(flashClient.email);
-  expect(mail.text).toContain(`Run ${RUN_ID}`);
+  expect(mail.text).toContain('Placement: Left forearm');
+  expect(mail.text).toContain(`Palm size please. Run ${RUN_ID}.`);
   expect(mail.text).toContain('Reference photos: 1 of 1 saved');
 });
 
@@ -82,11 +87,13 @@ test('a client emailing back shows up in the admin inbox', async ({ page, reques
   await page.getByTestId('contact-name').fill(client.name);
   await page.getByTestId('contact-email').fill(client.email);
   await page.getByTestId('contact-concept').fill(`A small fox in fine line. Run ${RUN_ID}.`);
+  await page.getByTestId('contact-placement-size').fill('Inner wrist, about 2 inches');
   await submitBooking(page);
 
   const notice = await waitForMail({ to: SHOP_MAILBOX, subjectIncludes: client.name });
   expect(notice.subject).toContain('Custom Consultation Request');
   expect(notice.text).toContain(`A small fox in fine line. Run ${RUN_ID}.`);
+  expect(notice.text).toContain('Placement & Size: Inner wrist, about 2 inches');
 
   const replyText = `Thursday works for me. Run ${RUN_ID}.`;
   const sent = await request.post('https://api.resend.com/emails', {
