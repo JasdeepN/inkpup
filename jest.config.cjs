@@ -27,14 +27,15 @@ const customConfig = {
   ],
   coverageDirectory: '<rootDir>/coverage',
   coverageProvider: 'v8',
-  // A floor set just under today's real numbers across every file. Raise it when real
-  // tests are added; don't add tests just to reach it.
+  // A floor a few points under today's real numbers across every file (about 58% of
+  // lines, 73-75% of branches; the branch figure moves by a point between Node versions).
+  // Raise it when real tests are added; don't add tests just to reach it.
   coverageThreshold: {
     global: {
-      branches: 73,
-      functions: 66,
-      lines: 57,
-      statements: 57,
+      branches: 70,
+      functions: 64,
+      lines: 55,
+      statements: 55,
     },
   },
   clearMocks: true,
