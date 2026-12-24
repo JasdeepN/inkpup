@@ -1,7 +1,7 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { test, expect, type Page } from '@playwright/test';
-import { ADMIN, RUN_ID, SHOP_MAILBOX, clientMailbox } from './helpers/env';
+import { ADMIN, CLIENT_MAILBOX, RUN_ID, SHOP_MAILBOX } from './helpers/env';
 import { waitForMail } from './helpers/mailbox';
 import { openInquiry, signInToAdmin } from './helpers/admin';
 
@@ -14,7 +14,7 @@ import { openInquiry, signInToAdmin } from './helpers/admin';
 test.describe.configure({ mode: 'serial' });
 
 const PHOTO = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'reference.jpg');
-const flashClient = { name: `E2E Flash ${RUN_ID}`, email: clientMailbox('flash') };
+const flashClient = { name: `E2E Flash ${RUN_ID}`, email: CLIENT_MAILBOX };
 let designName = '';
 
 async function submitBooking(page: Page) {

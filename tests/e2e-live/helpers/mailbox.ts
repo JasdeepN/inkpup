@@ -14,9 +14,9 @@ function api(path: string) {
 
 /**
  * Waits for an email in the dev test mailbox whose recipient and subject match, and returns it.
- * Mail goes through Resend and Cloudflare Email Routing, so this polls for up to two minutes.
+ * Mail goes through Resend and Cloudflare Email Routing, so this polls for up to 90 seconds.
  */
-export async function waitForMail(match: { to: string; subjectIncludes: string }, timeoutMs = 120_000): Promise<Mail> {
+export async function waitForMail(match: { to: string; subjectIncludes: string }, timeoutMs = 90_000): Promise<Mail> {
   const deadline = Date.now() + timeoutMs;
   const to = match.to.toLowerCase();
   while (Date.now() < deadline) {

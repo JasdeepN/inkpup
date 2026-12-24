@@ -6,8 +6,12 @@ export const SHOP_MAILBOX = 'inkpup-e2e@notify.inkpup.ca';
 /** A short id for this run, so each test finds only its own bookings and emails. */
 export const RUN_ID = (process.env.GITHUB_RUN_ID || Date.now().toString(36)).slice(-8) + Math.random().toString(36).slice(2, 6);
 
-/** A client address that the test mailbox accepts (it takes any +tag). */
-export const clientMailbox = (tag: string) => `inkpup-e2e+${tag}-${RUN_ID}@notify.inkpup.ca`;
+/**
+ * The test client's address. Email Routing doesn't pass on +tags for this address, so the
+ * client uses the same mailbox as the shop, and each test finds its own mail by the run id
+ * in the subject.
+ */
+export const CLIENT_MAILBOX = SHOP_MAILBOX;
 
 export function required(name: string): string {
   const value = process.env[name];
