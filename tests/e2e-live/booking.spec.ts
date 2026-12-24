@@ -1,4 +1,5 @@
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { test, expect, type Page } from '@playwright/test';
 import { ADMIN, RUN_ID, SHOP_MAILBOX, clientMailbox } from './helpers/env';
 import { waitForMail } from './helpers/mailbox';
@@ -12,7 +13,7 @@ import { openInquiry, signInToAdmin } from './helpers/admin';
  */
 test.describe.configure({ mode: 'serial' });
 
-const PHOTO = path.join(__dirname, 'fixtures', 'reference.jpg');
+const PHOTO = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'reference.jpg');
 const flashClient = { name: `E2E Flash ${RUN_ID}`, email: clientMailbox('flash') };
 let designName = '';
 
