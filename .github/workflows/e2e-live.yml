@@ -18,7 +18,8 @@ on:
 jobs:
   e2e:
     name: Booking, reply and pricing on dev
-    runs-on: ubuntu-latest
+    # The installed Playwright version has no Chromium build for ubuntu-latest (26.04) yet
+    runs-on: ubuntu-24.04
     environment: dev
     timeout-minutes: 20
     steps:
