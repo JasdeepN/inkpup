@@ -110,8 +110,9 @@ test('a client emailing back shows up in the admin inbox', async ({ page, reques
     const deadline = Date.now() + 120_000;
     while (Date.now() < deadline) {
       await page.reload();
-      if (await page.locator('.inquiry-email--inbound', { hasText: replyText }).count()) return true;
-      await page.waitForTimeout(5_000);
+      // The conversation loads after the page does, so give it a moment each time
+      const reply = page.locator('.inquiry-email--inbound', { hasText: replyText });
+      if (await reply.waitFor({ timeout: 10_000 }).then(() => true, () => false)) return true;
     }
     return false;
   };
