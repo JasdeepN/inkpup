@@ -10,6 +10,10 @@ The admin portal has been refactored for modularity and maintainability:
 - **Expanded Tests:** All admin components are covered by Jest and React Testing Library tests. See `components/admin/README.md` for details.
 - **Documentation:** Admin component usage and props are documented in `components/admin/README.md`.
 
+## Developer docs
+
+Architecture, every route and server action, the database, and how to check, deploy and roll back by hand: see [docs/README.md](docs/README.md).
+
 ## Getting started
 1. Install dependencies:
 ```bash
