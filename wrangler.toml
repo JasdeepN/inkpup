@@ -20,6 +20,10 @@ route = "dev.admin.inkpup.ca/*"
 zone_id = "${CLOUDFLARE_ZONE_ID}"
 logpush = true
 
+# Keep request logs for dev, so failed webhook calls and server errors can be traced
+[env.dev.observability]
+enabled = true
+
 [[env.dev.services]]
 binding = "REALTIME"
 service = "inkpup-realtime-dev"
