@@ -51,7 +51,7 @@ For full exports and imports, use `scripts/db/` ([README](../scripts/db/README.m
 
 Production's database was set up before Wrangler tracked its migrations, so
 it has no `d1_migrations` table (Wrangler's own list; the `schema_migrations`
-table in `003` is separate and Wrangler ignores it), and `002` is plain
+table the migrations fill in themselves is separate, and Wrangler ignores it), and `002` is plain
 `INSERT`s that fail on a second run. The deploy's migration step would try to
 apply everything from `001` and stop at `002`. Before the first deploy from
 `master`:
