@@ -81,6 +81,7 @@ cypress/screenshots/
 # Test results and Playwright
 test-results/
 playwright-report/
+playwright-report-live/
 .playwright/
 
 .serena/

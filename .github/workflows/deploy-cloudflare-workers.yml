@@ -155,3 +155,15 @@ jobs:
       RESEND_WEBHOOK_SECRET: ${{ secrets.RESEND_WEBHOOK_SECRET }}
       CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
       CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+
+  # Real browser tests against the dev site that was just deployed (not run for master)
+  e2e-live:
+    name: E2E on dev
+    needs: [deploy]
+    if: ${{ always() && needs.deploy.result == 'success' && github.ref != 'refs/heads/master' }}
+    uses: ./.github/workflows/e2e-live.yml
+    secrets:
+      ADMIN_PORTAL_PASSWORD: ${{ secrets.ADMIN_PORTAL_PASSWORD }}
+      R2_API_TOKEN: ${{ secrets.R2_API_TOKEN }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}

@@ -10,7 +10,7 @@ const customConfig = {
   testEnvironment: 'jsdom',
   setupFiles: ['<rootDir>/jest.env.setup.ts'],
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
-    testPathIgnorePatterns: ['<rootDir>/tests/e2e/'],
+  testPathIgnorePatterns: ['<rootDir>/tests/e2e/', '<rootDir>/tests/e2e-live/'],
   testMatch: ['<rootDir>/**/*.(test|spec).{js,jsx,ts,tsx,mjs,cjs,mts,cts}'],
   moduleNameMapper: { '^@/(.*)$': '<rootDir>/$1' },
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'mts', 'cts', 'json', 'node'],
