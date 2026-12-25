@@ -66,8 +66,10 @@ apply everything from `001` and stop at `002`. Before the first deploy from
 
    The second command lists every migration as unapplied until
    `d1_migrations` exists.
-2. Compare the tables with the migrations in `scripts/db/migrations/` and
-   note the last migration whose tables and columns are all there.
+2. Each migration also records itself in `schema_migrations`, so
+   `SELECT version, name FROM schema_migrations ORDER BY version` (same
+   command, read only) shows which ones production ran. Check the tables
+   agree with that list.
 3. Back up first (`scripts/db/export-data.sh`, or note a time-travel
    bookmark), then record those migrations as applied, by their file names,
    in Wrangler's table:
