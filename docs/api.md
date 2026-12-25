@@ -71,7 +71,8 @@ same host.
 
 ### `GET /api/r2-signed-url`
 
-Disabled; always `404 {"error":"Signed URL endpoint disabled"}`.
+A Pages Router route (`pages/api/r2-signed-url.ts`), kept only to answer
+old callers. Disabled; always `404 {"error":"Signed URL endpoint disabled"}`.
 
 ## Realtime Worker (`workers/realtime`)
 
@@ -88,14 +89,15 @@ Messages: `connected`, `email_received`, `email_sent`, `status_changed`,
 
 ## Admin server actions
 
-All in `lib/`. Each one checks the admin session first
-(`assertAdminSession()`, or the cookie check in `uploadGalleryAction`), so they
-can't be called signed out.
+All in `lib/`. `loginAction` and `logoutAction` don't need a session: one
+makes it, the other clears it. `uploadGalleryAction` checks the session cookie
+itself. Every other action calls `assertAdminSession()` first, so none of them
+can be called signed out.
 
 | File | Actions |
 |---|---|
 | `admin-actions.ts` | `loginAction`, `logoutAction`, `uploadGalleryAction` |
-| `admin-actions-inquiries.ts` | list, get, unread count, status, notes, appointment, photos, delete, `sendReplyAction`, `sendTemplateReplyAction`, create a customer from an inquiry, `saveUnifiedNotesAction` |
+| `admin-actions-inquiries.ts` | `getInquiriesAction`, `getInquiryAction`, `getUnreadCountAction`, `getTemplatesForReplyAction`, `updateInquiryStatusAction`, `updateInquiryNotesAction`, `updateInquiryAppointmentAction`, `getInquiryPhotosAction`, `deleteInquiryAction`, `sendReplyAction`, `sendTemplateReplyAction`, `createCustomerFromInquiryAction`, `getCustomerForInquiryAction`, `saveUnifiedNotesAction` |
 | `admin-actions-customers.ts` | list, get (with deposits), search, create, update, notes, delete, get-or-create |
 | `admin-actions-deposits.ts` | list (all, by customer, inquiry or status), totals, create, update, mark received, mark refunded, delete, quick create |
 | `admin-actions-pricing.ts` | styles, sizes and colour profiles (create, update, delete), the hero image and hero carousel |

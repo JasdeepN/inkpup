@@ -55,11 +55,14 @@ its response code.
 or any branch whose name starts with `dev`:
 
 1. builds once (`next build`, then OpenNext);
-2. runs the unit and Playwright tests (skippable with the manual run's
-   `skip_tests`);
-3. applies D1 migrations, deploys the realtime Worker, then the main Worker
-   (`master` → production `inkpup`, `dev*` → `inkpup-dev`);
+2. runs the unit tests; the local Playwright tests run only on `master`;
+3. if the unit tests passed, applies D1 migrations, deploys the realtime
+   Worker, then the main Worker (`master` → production `inkpup`, `dev*` →
+   `inkpup-dev`);
 4. on `dev*`, runs the live browser tests against the dev site.
+
+The manual run's `skip_tests` option doesn't work today: it skips the unit
+tests, and the deploy job only runs after they pass, so nothing deploys.
 
 So pushing to a `dev…` branch deploys the dev site. Name a branch something
 else (for example `fix/…` or `docs/…`) to push without deploying.

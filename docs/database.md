@@ -49,7 +49,41 @@ For full exports and imports, use `scripts/db/` ([README](../scripts/db/README.m
 
 ## Before the first production deploy
 
-Production's database was set up before migrations were tracked, so it has
-no `d1_migrations` table, and `002` is plain `INSERT`s. Mark the migrations
-it already has as applied before the first deploy from `master`, or the
-deploy's migration step fails at `002`.
+Production's database was set up before Wrangler tracked its migrations, so
+it has no `d1_migrations` table (Wrangler's own list; the `schema_migrations`
+table in `003` is separate and Wrangler ignores it), and `002` is plain
+`INSERT`s that fail on a second run. The deploy's migration step would try to
+apply everything from `001` and stop at `002`. Before the first deploy from
+`master`:
+
+1. See what production already has (read only):
+
+   ```bash
+   npx wrangler d1 execute inkpup-db --env production --remote --command \
+     "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
+   npx wrangler d1 migrations list inkpup-db --env production --remote
+   ```
+
+   The second command lists every migration as unapplied until
+   `d1_migrations` exists.
+2. Compare the tables with the migrations in `scripts/db/migrations/` and
+   note the last migration whose tables and columns are all there.
+3. Back up first (`scripts/db/export-data.sh`, or note a time-travel
+   bookmark), then record those migrations as applied, by their file names,
+   in Wrangler's table:
+
+   ```sql
+   CREATE TABLE IF NOT EXISTS d1_migrations (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     name TEXT UNIQUE,
+     applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+   );
+   INSERT INTO d1_migrations (name) VALUES
+     ('001_create_pricing_tables.sql'),
+     ('002_seed_pricing_data.sql');
+     -- …one line per migration production already has
+   ```
+
+   Run it with `npx wrangler d1 execute inkpup-db --env production --remote --file <that file>`.
+4. Run step 1's `migrations list` again: only the migrations production is
+   missing should be left. The deploy then applies just those.

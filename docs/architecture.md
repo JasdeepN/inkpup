@@ -16,9 +16,13 @@ Admin   ──► admin.inkpup.ca / dev.admin.inkpup.ca ──► Worker inkpup 
 Admin's browser ◄── WebSocket /realtime/inquiry/<id>/ws ──┘
 ```
 
-As of Dec 25, 2026, `inkpup.ca` points at a separate maintenance Worker
-(`inkpup-maintenance`, not in this repo) until go-live, and the dev hosts run
-this code from the `dev` branch.
+`wrangler.toml` only declares the route `dev.admin.inkpup.ca/*` for dev and
+`inkpup.ca/*` for production. `dev.inkpup.ca` (and the `dev.admin.inkpup.ca`
+custom domain) are attached to `inkpup-dev` as custom domains in the
+Cloudflare dashboard (Workers & Pages → `inkpup-dev` → Settings → Domains &
+Routes), not in this repo. As of Dec 25, 2026, `inkpup.ca` points at a
+separate maintenance Worker (`inkpup-maintenance`, also not in this repo)
+until go-live.
 
 ## Hosts
 
@@ -37,9 +41,9 @@ One shared password, `ADMIN_PORTAL_PASSWORD`. A good sign-in
 (`loginAction` in `lib/admin-actions.ts`) sets a signed, HttpOnly cookie
 (`ink-admin-session` unless `ADMIN_SESSION_COOKIE_NAME` says otherwise,
 Secure in production) signed with `ADMIN_SESSION_SECRET`, valid for
-`ADMIN_SESSION_TTL_HOURS` (default 8). Every dashboard server action calls
-`assertAdminSession()` (`lib/admin-session.ts`) first. Changing the secret
-signs everyone out.
+`ADMIN_SESSION_TTL_HOURS` (default 8). The dashboard's server actions call
+`assertAdminSession()` (`lib/admin-session.ts`) first; `uploadGalleryAction`
+checks the cookie itself instead. Changing the secret signs everyone out.
 
 ## An inquiry, step by step
 
